@@ -1,0 +1,92 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Appendix X · Week 3 Contact & Weeks 7–11 Site Visits</div>
+    <h1>Academic Supervision & Visitation</h1>
+  </div>
+</div>
+
+<div class="split-2">
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Recorded Supervision History</h2>
+      <span class="mono small muted"><%= records.length %> records</span>
+    </div>
+    <% if (records.length === 0) { %>
+      <p class="small muted">No Week 3 contacts or site visits recorded yet.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="ed-table">
+          <thead><tr><th>Date & Wk</th><th>Type</th><th>Intern & Host</th><th>Notes & Score</th></tr></thead>
+          <tbody>
+            <% records.forEach(function(r) { %>
+              <tr>
+                <td class="mono small"><%= r.record_date %><br>Week <%= r.week_no %></td>
+                <td><span class="badge <%= r.record_type === 'Site_Visit' ? 'badge-pass' : 'badge-pending' %>"><%= r.record_type === 'Site_Visit' ? 'Site Visit' : 'Wk 3 Contact' %></span></td>
+                <td class="small"><strong><%= r.student_name %></strong><div class="muted"><%= r.org_name %></div></td>
+                <td class="small"><%= r.notes %><% if (r.score) { %><div class="mono">Score: <strong><%= r.score %>/10</strong></div><% } %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Log Contact or Site Visit</h2>
+    </div>
+    <form method="post" action="/supervision">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-field">
+        <label for="placement_id">Intern Placement</label>
+        <select id="placement_id" name="placement_id" required>
+          <% placements.forEach(function(p) { %>
+            <option value="<%= p.id %>"><%= p.student_name %> (<%= p.student_no %>) — <%= p.org_name %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="record_type">Supervision Milestone</label>
+        <select id="record_type" name="record_type" required>
+          <option value="Week3_Contact">Week 3 Mentor Contact</option>
+          <option value="Site_Visit">Weeks 7–11 Organisational Site Visit</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="week_no">Week Number</label>
+          <input id="week_no" name="week_no" type="number" min="1" max="16" value="3" required>
+        </div>
+        <div class="form-field">
+          <label for="record_date">Date</label>
+          <input id="record_date" name="record_date" type="date" value="2026-10-28" required>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="method">Method</label>
+          <select id="method" name="method">
+            <option value="In person">In person</option>
+            <option value="Phone">Phone</option>
+            <option value="Email">Email</option>
+            <option value="Video call">Video call</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="score">Visit Score (1–10, optional)</label>
+          <input id="score" name="score" type="number" min="1" max="10" placeholder="e.g. 9">
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="notes">Observations & Discussion Notes</label>
+        <textarea id="notes" name="notes" rows="3" required placeholder="Summary of progress, workplace environment, and supervisor feedback…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Supervision Record</button>
+    </form>
+  </section>
+</div>
+
+<%- include('../partials/shell-end') %>

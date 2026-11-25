@@ -77,7 +77,7 @@ function canAccessPlacement(user, placement) {
 
 function requirePlacementAccess(paramName = 'placementId') {
   return (req, res, next) => {
-    const id = Number(req.params[paramName] || req.body.placement_id);
+    const id = Number(req.params[paramName] || (req.body && req.body.placement_id));
     const placement = placementModel.getPlacementById(id);
     if (!placement) {
       return res.status(404).render('errors/404', { title: 'Not Found', message: 'Placement record not found.' });

@@ -1,0 +1,76 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Daily Log Book · One Entry Per Working Day</div>
+    <h1><%= entry && entry.id ? 'Edit Daily Log Entry' : 'New Daily Log Entry' %></h1>
+  </div>
+  <a href="/logs" class="btn btn-sm">← Back to Log Book</a>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<section class="editorial-block">
+  <form method="post" action="<%= entry && entry.id ? '/logs/' + entry.id + '/edit' : '/logs' %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="log_date">Working Date (Week 1–12 auto-calculated from <%= placement.start_date %>)</label>
+        <input id="log_date" name="log_date" type="date" required value="<%= entry ? entry.log_date : placement.start_date %>">
+      </div>
+      <div class="form-field">
+        <label for="hours_worked">Hours Worked (0.5 – 16)</label>
+        <input id="hours_worked" name="hours_worked" type="number" step="0.5" min="0.5" max="16" required value="<%= entry ? entry.hours_worked : '8' %>">
+      </div>
+      <div class="form-field full">
+        <label for="tasks_performed">Tasks Performed *</label>
+        <textarea id="tasks_performed" name="tasks_performed" rows="3" required placeholder="Specific duties and work completed today…"><%= entry ? entry.tasks_performed || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="lessons_learned">Lessons Learned</label>
+        <textarea id="lessons_learned" name="lessons_learned" rows="2"><%= entry ? entry.lessons_learned || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="skills_gained">Technical & Professional Skills Gained</label>
+        <textarea id="skills_gained" name="skills_gained" rows="2"><%= entry ? entry.skills_gained || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="progress_notes">Development / Progress of Job</label>
+        <textarea id="progress_notes" name="progress_notes" rows="2"><%= entry ? entry.progress_notes || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="challenges">Challenges Experienced</label>
+        <textarea id="challenges" name="challenges" rows="2"><%= entry ? entry.challenges || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="own_performance">Own Performance Self-Review</label>
+        <textarea id="own_performance" name="own_performance" rows="2"><%= entry ? entry.own_performance || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="strengths">Strengths Used</label>
+        <textarea id="strengths" name="strengths" rows="2"><%= entry ? entry.strengths || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="weaknesses">Weaknesses Identified</label>
+        <textarea id="weaknesses" name="weaknesses" rows="2"><%= entry ? entry.weaknesses || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="improvements">How to Perform Better / Improvements</label>
+        <textarea id="improvements" name="improvements" rows="2"><%= entry ? entry.improvements || '' : '' %></textarea>
+      </div>
+      <div class="form-field full">
+        <label for="meeting_notes">Meeting Notes (Mentor / Industry Supervisor discussions & instructions)</label>
+        <textarea id="meeting_notes" name="meeting_notes" rows="2"><%= entry ? entry.meeting_notes || '' : '' %></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;">
+      <button type="submit" name="submit_action" value="draft" class="btn">Save as Draft</button>
+      <button type="submit" name="submit_action" value="submit" class="btn btn-primary">Submit for Supervisor Sign-Off</button>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/shell-end') %>

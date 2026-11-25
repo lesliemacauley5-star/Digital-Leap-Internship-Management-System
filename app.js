@@ -13,6 +13,9 @@ const { attachUser } = require('./middleware/auth');
 
 const authRoutes = require('./routes/authRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const placementRoutes = require('./routes/placementRoutes');
+const logRoutes = require('./routes/logRoutes');
+const supervisionRoutes = require('./routes/supervisionRoutes');
 
 function createApp() {
   const app = express();
@@ -48,7 +51,7 @@ function createApp() {
       saveUninitialized: true, // ensures req.sessionID is stable for CSRF binding before login
       store: new SqliteStore({
         client: db,
-        expired: { clear: true, intervalMs: 15 * 60 * 1000 },
+        expired: { clear: process.env.NODE_ENV !== 'test', intervalMs: 15 * 60 * 1000 },
       }),
       cookie: {
         httpOnly: true,
@@ -78,6 +81,9 @@ function createApp() {
   // 7. Routes
   app.use('/', dashboardRoutes);
   app.use('/', authRoutes);
+  app.use('/', placementRoutes);
+  app.use('/', logRoutes);
+  app.use('/', supervisionRoutes);
 
   // 8. 404 handler
   app.use((req, res) => {

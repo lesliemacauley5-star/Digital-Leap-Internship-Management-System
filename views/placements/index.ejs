@@ -1,0 +1,166 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">LEAP Placement Workflow · External & In-House Tracks</div>
+    <h1><%= currentUser.role === 'student' ? 'My Internship Placement' : 'Applications & Placements' %></h1>
+  </div>
+</div>
+
+<% if (currentUser.role === 'student') { %>
+  <% if (placement) { %>
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2><%= placement.org_name %> — <%= placement.position_title %></h2>
+        <span class="badge badge-<%= placement.status %>"><%= placement.status %></span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <p class="small"><strong>Track:</strong> <%= placement.track %> (<%= placement.placement_choice %> placement)</p>
+          <p class="small"><strong>Department:</strong> <%= placement.department %></p>
+          <p class="small"><strong>Dates:</strong> <span class="mono"><%= placement.start_date %> → <%= placement.end_date %></span></p>
+        </div>
+        <div>
+          <p class="small"><strong>Academic Mentor:</strong> <%= placement.mentor_name || 'Pending assignment' %></p>
+          <p class="small"><strong>Host Supervisor:</strong> <%= placement.supervisor_name || 'Pending' %> (<%= placement.supervisor_position || '—' %>)</p>
+          <% if (placement.coordinator_comment) { %>
+            <p class="small"><strong>Coordinator Note:</strong> <%= placement.coordinator_comment %></p>
+          <% } %>
+        </div>
+      </div>
+      <div style="margin-top:0.75rem;display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="/logs" class="btn btn-primary btn-sm">Open Daily Log Book</a>
+        <a href="/forms" class="btn btn-sm">LEAP Forms (A2–E)</a>
+      </div>
+    </section>
+  <% } else if (eligibility && !eligibility.eligible) { %>
+    <div class="alert alert-error">
+      <strong>Ineligible for Internship Placement:</strong> <%= eligibility.reasons.join(' ') %>
+    </div>
+  <% } else { %>
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2>Apply for Internship Placement</h2>
+        <span class="badge badge-Eligible">Eligible</span>
+      </div>
+      <form method="post" action="/placements/apply">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="track">Programme Track</label>
+            <select id="track" name="track" required>
+              <option value="External">External Placement (Industry)</option>
+              <option value="In-house">In-house Acceleration Programme (LEAP Hub)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="placement_choice">Form A3 Choice</label>
+            <select id="placement_choice" name="placement_choice" required>
+              <option value="Own">I choose my own host organisation</option>
+              <option value="Committee">Allow LEAP Committee to place me</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="organization_id">Approved Host Organisation</label>
+            <select id="organization_id" name="organization_id" required>
+              <option value="">Select organisation…</option>
+              <% organizations.forEach(function(o) { %>
+                <option value="<%= o.id %>"><%= o.name %> — <%= o.sector %> (<%= o.town %>)</option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="position_title">Position / Role Title</label>
+            <input id="position_title" name="position_title" type="text" required placeholder="e.g. Junior Software Developer Intern">
+          </div>
+          <div class="form-field">
+            <label for="department">Department / Unit</label>
+            <input id="department" name="department" type="text" required placeholder="e.g. Information Systems">
+          </div>
+          <div class="form-field">
+            <label for="supervisor_name">Host Supervisor Name</label>
+            <input id="supervisor_name" name="supervisor_name" type="text" placeholder="e.g. Mohamed Turay">
+          </div>
+          <div class="form-field">
+            <label for="supervisor_position">Host Supervisor Designation</label>
+            <input id="supervisor_position" name="supervisor_position" type="text" placeholder="e.g. IT Operations Manager">
+          </div>
+          <div class="form-field">
+            <label for="start_date">Start Date (Week 1 Monday)</label>
+            <input id="start_date" name="start_date" type="date" required value="<%= semesterStart %>">
+          </div>
+          <div class="form-field">
+            <label for="end_date">End Date (Week 16)</label>
+            <input id="end_date" name="end_date" type="date" required value="2026-12-27">
+          </div>
+          <div class="form-field full">
+            <label for="motivation">Learning Objectives & Motivation</label>
+            <textarea id="motivation" name="motivation" rows="3" required placeholder="Briefly explain how this placement aligns with your degree programme…"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Placement Application</button>
+      </form>
+    </section>
+  <% } %>
+<% } else { %>
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>All Internship Applications & Placements</h2>
+      <span class="mono small muted"><%= placements.length %> total records</span>
+    </div>
+    <div class="table-wrap">
+      <table class="ed-table">
+        <thead>
+          <tr><th>Student</th><th>Organisation & Track</th><th>Dates</th><th>Mentor</th><th>Status</th><th>Coordinator Decision</th></tr>
+        </thead>
+        <tbody>
+          <% placements.forEach(function(p) { %>
+            <tr>
+              <td>
+                <strong><%= p.student_name %></strong>
+                <div class="mono small muted"><%= p.student_no %> · <%= p.credits_completed %> cr · GPA <%= Number(p.gpa).toFixed(2) %></div>
+              </td>
+              <td>
+                <strong><%= p.org_name %></strong>
+                <div class="small muted"><%= p.track %> · <%= p.position_title %> (<%= p.department %>)</div>
+              </td>
+              <td class="mono small"><%= p.start_date %><br>→ <%= p.end_date %></td>
+              <td class="small"><%= p.mentor_name || 'Unassigned' %></td>
+              <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+              <td>
+                <% if (currentUser.role === 'coordinator' || currentUser.role === 'admin') { %>
+                  <form method="post" action="/placements/<%= p.id %>/decide" style="display:flex;flex-direction:column;gap:0.35rem;min-width:210px;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <select name="status" style="padding:0.3rem;font-size:0.82rem;">
+                      <% ['Approved','Active','Completed','Rejected'].forEach(function(st) { %>
+                        <option value="<%= st %>" <%= p.status === st ? 'selected' : '' %>><%= st %></option>
+                      <% }); %>
+                    </select>
+                    <select name="mentor_id" style="padding:0.3rem;font-size:0.82rem;">
+                      <option value="">Keep/assign mentor…</option>
+                      <% mentors.forEach(function(m) { %>
+                        <option value="<%= m.id %>" <%= p.mentor_id === m.id ? 'selected' : '' %>><%= m.full_name %></option>
+                      <% }); %>
+                    </select>
+                    <select name="supervisor_id" style="padding:0.3rem;font-size:0.82rem;">
+                      <option value="">Keep/assign host supervisor…</option>
+                      <% supervisors.forEach(function(sup) { %>
+                        <option value="<%= sup.id %>" <%= p.supervisor_id === sup.id ? 'selected' : '' %>><%= sup.full_name %></option>
+                      <% }); %>
+                    </select>
+                    <input type="text" name="coordinator_comment" placeholder="Decision comment…" value="<%= p.coordinator_comment || '' %>" style="padding:0.3rem;font-size:0.82rem;">
+                    <button type="submit" class="btn btn-sm btn-ink">Save Decision</button>
+                  </form>
+                <% } else { %>
+                  <span class="small muted"><%= p.coordinator_comment || '—' %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<%- include('../partials/shell-end') %>
