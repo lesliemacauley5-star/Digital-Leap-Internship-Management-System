@@ -63,8 +63,10 @@ function createApplication(req, res) {
 
   // Enforce eligibility at the server before accepting an application.
   if (!eligibility.eligible) {
-    setFlash(req, 'error', `Application blocked — you are not eligible: ${eligibility.reasons.join(' ')}`);
-    return res.status(403).redirect('/placements');
+    return res.status(403).render('errors/403', {
+      title: 'Ineligible for Placement',
+      message: `Application blocked — you are not eligible: ${eligibility.reasons.join(' ')}`,
+    });
   }
 
   const existing = db.prepare("SELECT id FROM placements WHERE student_id = ? AND status IN ('Pending','Approved','Active')").get(student.id);
