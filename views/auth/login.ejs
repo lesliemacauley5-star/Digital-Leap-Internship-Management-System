@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<div class="auth-page">
+  <div class="topbar">
+    <span class="mono muted"><%= projectSlug %></span>
+    <button type="button" class="btn btn-sm" data-theme-toggle>Dark mode</button>
+  </div>
+
+  <main class="auth-main">
+    <section class="auth-box" aria-labelledby="login-heading">
+      <div class="auth-logos">
+        <div class="auth-logo-uni">
+          <img src="/img/logo.png" alt="Limkokwing University of Creative Technology, Sierra Leone">
+        </div>
+        <div class="auth-logo-leap">
+          <img src="/img/leap-logo-clean.png" alt="LEAP Logo">
+        </div>
+        <div class="eyebrow" style="margin-top:0.25rem;">COMP 217 System Analysis and Design · Final Project</div>
+        <h1 id="login-heading" style="font-size:1.3rem;margin-bottom:0.15rem;"><%= officialTitle %></h1>
+        <p class="small muted" style="margin:0;">Limkokwing University of Creative Technology, Sierra Leone</p>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form method="post" action="/login" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-field">
+          <label for="email">Institutional Email</label>
+          <input id="email" name="email" type="email" value="<%= email %>" required autocomplete="username" placeholder="name@limkokwing.edu.sl">
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">Sign In to Digital LEAP</button>
+      </form>
+
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <span class="small muted">New Semester 8 student?</span>
+        <a href="/register" class="btn btn-sm">Register & Check Eligibility</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong><%= appName %></strong> · Limkokwing University of Creative Technology, Sierra Leone</span>
+    <span>Designed and developed by Leslie M. Macauley</span>
+  </footer>
+</div>
+</body>
+</html>

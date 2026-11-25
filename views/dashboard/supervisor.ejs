@@ -1,0 +1,59 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Host Organisation · Industry Supervisor</div>
+    <h1>Supervised Interns</h1>
+  </div>
+  <a href="/logs" class="btn btn-primary">Review & Sign Off Logs</a>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-cell">
+    <div class="stat-label">Hosted Interns</div>
+    <div class="stat-value"><%= interns.length %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Logs Awaiting Sign-Off</div>
+    <div class="stat-value" style="color:var(--red);"><%= interns.reduce((s, i) => s + Number(i.pending_logs || 0), 0) %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Form D1 Completed</div>
+    <div class="stat-value"><%= interns.filter(i => i.d1_done > 0).length %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Form D2 Completed</div>
+    <div class="stat-value"><%= interns.filter(i => i.d2_done > 0).length %></div>
+  </div>
+</div>
+
+<section class="editorial-block">
+  <div class="editorial-block-head">
+    <h2>Interns Under Your Supervision</h2>
+  </div>
+  <% if (interns.length === 0) { %>
+    <p class="muted small">No interns are currently assigned to your host organisation.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="ed-table">
+        <thead>
+          <tr><th>Intern</th><th>Department / Role</th><th>Pending Logs</th><th>Form D1 (Wk 6)</th><th>Form D2 (Wk 12)</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% interns.forEach(function(i) { %>
+            <tr>
+              <td><strong><%= i.student_name %></strong><div class="mono small muted"><%= i.student_no %></div></td>
+              <td><%= i.department %><div class="small muted"><%= i.position_title %></div></td>
+              <td class="mono"><strong><%= i.pending_logs %></strong></td>
+              <td><span class="badge <%= i.d1_done > 0 ? 'badge-pass' : 'badge-pending' %>"><%= i.d1_done > 0 ? 'Submitted' : 'Pending' %></span></td>
+              <td><span class="badge <%= i.d2_done > 0 ? 'badge-pass' : 'badge-pending' %>"><%= i.d2_done > 0 ? 'Submitted' : 'Pending' %></span></td>
+              <td><span class="badge badge-<%= i.status %>"><%= i.status %></span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/shell-end') %>

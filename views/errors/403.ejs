@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<div class="auth-page">
+  <main class="auth-main">
+    <section class="auth-box" style="text-align:center;">
+      <div class="eyebrow">HTTP 403 · Access Denied</div>
+      <h1>Permission Required</h1>
+      <p class="muted"><%= message %></p>
+      <a href="<%= currentUser ? '/dashboard' : '/login' %>" class="btn btn-ink">Return to Workspace</a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <span><%= appName %></span>
+    <span>Designed and developed by Leslie M. Macauley</span>
+  </footer>
+</div>
+</body>
+</html>

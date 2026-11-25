@@ -1,0 +1,60 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Academic Supervision · Faculty Mentor</div>
+    <h1>Assigned Interns</h1>
+  </div>
+  <a href="/supervision" class="btn btn-primary">Record Contact / Site Visit</a>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-cell">
+    <div class="stat-label">Assigned Interns</div>
+    <div class="stat-value"><%= assigned.length %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Week 3 Contacts Logged</div>
+    <div class="stat-value"><%= assigned.filter(a => a.week3_done > 0).length %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Site Visits (W7–11)</div>
+    <div class="stat-value"><%= assigned.filter(a => a.visits_done > 0).length %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Graded (Form E)</div>
+    <div class="stat-value"><%= assigned.filter(a => a.outcome && a.outcome !== 'Pending').length %></div>
+  </div>
+</div>
+
+<section class="editorial-block">
+  <div class="editorial-block-head">
+    <h2>Supervision Roster</h2>
+  </div>
+  <% if (assigned.length === 0) { %>
+    <p class="muted small">No interns have been assigned to you yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="ed-table">
+        <thead>
+          <tr><th>Student</th><th>Organisation</th><th>Track</th><th>Logs</th><th>Wk 3 Contact</th><th>W7–11 Visit</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <% assigned.forEach(function(a) { %>
+            <tr>
+              <td><strong><%= a.student_name %></strong><div class="mono small muted"><%= a.student_no %></div></td>
+              <td><%= a.org_name %></td>
+              <td><%= a.track %></td>
+              <td class="mono"><%= a.log_count %></td>
+              <td><span class="badge <%= a.week3_done > 0 ? 'badge-pass' : 'badge-pending' %>"><%= a.week3_done > 0 ? 'Done' : 'Due' %></span></td>
+              <td><span class="badge <%= a.visits_done > 0 ? 'badge-pass' : 'badge-pending' %>"><%= a.visits_done > 0 ? 'Done' : 'Due' %></span></td>
+              <td><span class="badge badge-<%= a.outcome === 'Pass' ? 'pass' : (a.outcome === 'Fail' ? 'fail' : 'pending') %>"><%= a.outcome || 'Pending' %></span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/shell-end') %>

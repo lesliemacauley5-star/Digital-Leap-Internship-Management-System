@@ -1,0 +1,70 @@
+<%- include('./head') %>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    <!-- University logo on white panel so it stays crisp and readable in light and dark modes -->
+    <div class="brand-uni-panel">
+      <img src="/img/logo.png" alt="Limkokwing University of Creative Technology, Sierra Leone">
+    </div>
+    <div class="brand-leap-row">
+      <div class="brand-leap-badge">
+        <img src="/img/leap-logo-clean.png" alt="LEAP">
+      </div>
+      <div class="brand-prog-name">Digital LEAP Internship Management System</div>
+    </div>
+
+    <div class="nav-section-label">Workspace</div>
+    <ul class="nav-list">
+      <li><a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a></li>
+      <% if (currentUser.role === 'student') { %>
+        <li><a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">My Placement</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">Daily Log Book</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">Forms (A2–E)</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports">Final Report</a></li>
+      <% } else if (currentUser.role === 'coordinator') { %>
+        <li><a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">Applications & Placements</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">Forms & Evaluations</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">Reports & Exports</a></li>
+      <% } else if (currentUser.role === 'mentor') { %>
+        <li><a class="nav-link <%= currentPath.startsWith('/supervision') ? 'active' : '' %>" href="/supervision">Supervision & Visits</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">Intern Log Books</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/assessments') ? 'active' : '' %>" href="/assessments">Form E Grading</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports">Submitted Reports</a></li>
+      <% } else if (currentUser.role === 'supervisor') { %>
+        <li><a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">Sign Off Daily Logs</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/evaluations') ? 'active' : '' %>" href="/evaluations">Evaluations (D1 / D2)</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">Placement Forms</a></li>
+      <% } else if (currentUser.role === 'admin') { %>
+        <li><a class="nav-link <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">Management Analytics</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">All Placements</a></li>
+        <li><a class="nav-link <%= currentPath.startsWith('/audit') ? 'active' : '' %>" href="/audit">Audit Log</a></li>
+      <% } %>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="name"><%= currentUser.full_name %></div>
+        <div class="role"><%= roleLabels[currentUser.role] || currentUser.role %></div>
+      </div>
+      <div class="sidebar-actions">
+        <button type="button" class="btn-sidebar" data-theme-toggle>Dark mode</button>
+        <form method="post" action="/logout" style="flex:1;display:flex;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn-sidebar" style="width:100%;">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <button type="button" class="mobile-menu-btn" data-menu-toggle>MENU</button>
+        <span class="mono muted">COMP 217 · <%= projectSlug %></span>
+      </div>
+      <span class="mono muted">Limkokwing University · Sierra Leone</span>
+    </header>
+
+    <main class="page-body">
+      <% if (flash) { %>
+        <div class="alert alert-<%= flash.type %>" role="status"><%= flash.message %></div>
+      <% } %>

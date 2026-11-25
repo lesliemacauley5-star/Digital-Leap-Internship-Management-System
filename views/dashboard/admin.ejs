@@ -1,0 +1,79 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">University Management · System Administration</div>
+    <h1>LEAP Executive Overview</h1>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="/management" class="btn btn-primary">Analytics & Exports</a>
+    <a href="/audit" class="btn">Audit Log</a>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-cell">
+    <div class="stat-label">Students</div>
+    <div class="stat-value"><%= stats.totalStudents %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Active Placements</div>
+    <div class="stat-value"><%= stats.activePlacements %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Daily Logs</div>
+    <div class="stat-value"><%= stats.totalLogs %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Passed</div>
+    <div class="stat-value"><%= stats.passCount %></div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Failed</div>
+    <div class="stat-value" style="color:var(--red);"><%= stats.failCount %></div>
+  </div>
+</div>
+
+<div class="split-2">
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Placements by Host Organisation</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="ed-table">
+        <thead><tr><th>Host Organisation</th><th style="text-align:right;">Placements</th></tr></thead>
+        <tbody>
+          <% byOrg.forEach(function(o) { %>
+            <tr>
+              <td><%= o.name %></td>
+              <td class="mono" style="text-align:right;"><strong><%= o.placements %></strong></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Recent Security & Audit Events</h2>
+      <a href="/audit" class="btn btn-sm">Full Log</a>
+    </div>
+    <div class="table-wrap">
+      <table class="ed-table">
+        <thead><tr><th>Action</th><th>Actor</th><th>Time</th></tr></thead>
+        <tbody>
+          <% recentAudits.forEach(function(a) { %>
+            <tr>
+              <td class="mono small"><%= a.action %></td>
+              <td class="small"><%= a.actor_name || 'System' %></td>
+              <td class="mono small muted"><%= a.created_at %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<%- include('../partials/shell-end') %>
