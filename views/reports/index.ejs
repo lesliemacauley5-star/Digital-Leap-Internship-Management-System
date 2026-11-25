@@ -1,0 +1,84 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Appendix I · Week 15 Submission Deadline: <span class="mono"><%= deadline %></span></div>
+    <h1><%= currentUser.role === 'student' ? 'Final Internship Report Upload' : 'Submitted Internship Reports' %></h1>
+  </div>
+</div>
+
+<% if (currentUser.role === 'student') { %>
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Upload Your Internship Report</h2>
+      <span class="mono small muted">PDF or DOCX · Max 10 MB</span>
+    </div>
+    <% if (!placement) { %>
+      <p class="muted">You must have an internship placement before uploading a final report.</p>
+    <% } else { %>
+      <!-- CSRF token is passed in query string so csrf-csrf validates before multer parses multipart/form-data -->
+      <form method="post" action="/reports/upload?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+        <div class="form-field">
+          <label for="report_file">Select Final Report (.pdf or .docx)</label>
+          <input id="report_file" name="report_file" type="file" accept=".pdf,.docx" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Upload Internship Report</button>
+      </form>
+
+      <% if (report) { %>
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line);">
+          <div class="eyebrow">Current Submission</div>
+          <p class="small">
+            <strong><%= report.original_name %></strong>
+            (<span class="mono"><%= Math.round(report.size_bytes / 1024) %> KB</span>) ·
+            Submitted <span class="mono"><%= report.submitted_at %></span>
+            <span class="badge <%= report.is_late ? 'badge-fail' : 'badge-pass' %>"><%= report.is_late ? 'LATE' : 'ON TIME' %></span>
+          </p>
+          <a href="/reports/<%= report.id %>/download" class="btn btn-sm">Download Submitted File</a>
+          <% if (report.mentor_feedback) { %>
+            <div class="alert" style="margin-top:0.85rem;margin-bottom:0;">
+              <strong>Mentor Feedback:</strong> <%= report.mentor_feedback %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    <% } %>
+  </section>
+<% } else { %>
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Uploaded Student Reports</h2>
+      <span class="mono small muted"><%= reports.length %> submitted</span>
+    </div>
+    <% if (reports.length === 0) { %>
+      <p class="small muted">No students have uploaded their final internship report yet.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="ed-table">
+          <thead><tr><th>Student</th><th>File & Submitted Date</th><th>Deadline Status</th><th>Mentor Review</th></tr></thead>
+          <tbody>
+            <% reports.forEach(function(r) { %>
+              <tr>
+                <td><strong><%= r.student_name %></strong><div class="mono small muted"><%= r.student_no %> · <%= r.org_name %></div></td>
+                <td class="small">
+                  <a href="/reports/<%= r.id %>/download" class="btn btn-sm">Download <%= r.original_name %></a>
+                  <div class="mono muted" style="margin-top:0.25rem;"><%= r.submitted_at %></div>
+                </td>
+                <td><span class="badge <%= r.is_late ? 'badge-fail' : 'badge-pass' %>"><%= r.is_late ? 'LATE' : 'ON TIME' %></span></td>
+                <td>
+                  <form method="post" action="/reports/<%= r.id %>/review" style="display:flex;gap:0.35rem;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="text" name="mentor_feedback" value="<%= r.mentor_feedback || '' %>" placeholder="Review comment…" style="padding:0.3rem;font-size:0.82rem;min-width:180px;">
+                    <button type="submit" class="btn btn-sm btn-ink">Save</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+<% } %>
+
+<%- include('../partials/shell-end') %>

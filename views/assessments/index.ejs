@@ -1,0 +1,72 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Appendix IX · Pass Mark 50% in Both Modules</div>
+    <h1>Form E Assessment & Grading</h1>
+  </div>
+</div>
+
+<div class="alert" style="margin-bottom:1.5rem;">
+  <strong>Form E Weightings:</strong>
+  Module 1 (Practical, 4 cr): Form D <code>40%</code> · Self-Evaluation <code>10%</code> · Log Book <code>50%</code>.
+  Module 2 (Report, 2 cr): Intro <code>5%</code> · Organisation <code>15%</code> · Position <code>20%</code> · Difficulties <code>10%</code> · Environment <code>10%</code> · Evaluation <code>20%</code> · Conclusion <code>5%</code> · Layout <code>15%</code>.
+</div>
+
+<% rows.forEach(function(r) { %>
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <div>
+        <h2><%= r.student_name %> <span class="mono small muted">(<%= r.student_no %>)</span></h2>
+        <div class="small muted"><%= r.org_name %> · <%= r.track %> Track</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <span class="badge badge-<%= r.overall_outcome === 'Pass' ? 'pass' : (r.overall_outcome === 'Fail' ? 'fail' : 'pending') %>">
+          <%= r.overall_outcome || 'Pending' %>
+          <% if (r.m1_total_pct != null && r.m2_total_pct != null) { %>
+            · M1 <%= r.m1_total_pct %>% / M2 <%= r.m2_total_pct %>%
+          <% } %>
+        </span>
+        <a href="/forms/<%= r.id %>/E/pdf" target="_blank" class="btn btn-sm">Form E PDF</a>
+      </div>
+    </div>
+
+    <form method="post" action="/assessments/<%= r.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="eyebrow">Module 1 — Practical Internship (4 Credits)</div>
+      <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <div class="form-field">
+          <label>Form D2 (40%)</label>
+          <input name="m1_form_d_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m1_form_d_pct ?? r.d2_pct ?? '' %>">
+        </div>
+        <div class="form-field">
+          <label>Self-Evaluation (10%)</label>
+          <input name="m1_self_eval_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m1_self_eval_pct ?? r.self_pct ?? '' %>">
+        </div>
+        <div class="form-field">
+          <label>Log Book (50%)</label>
+          <input name="m1_logbook_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m1_logbook_pct ?? '' %>">
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:0.5rem;">Module 2 — Internship Report (2 Credits)</div>
+      <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+        <div class="form-field"><label>Intro (5%)</label><input name="m2_intro_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_intro_pct ?? '' %>"></div>
+        <div class="form-field"><label>Organisation (15%)</label><input name="m2_org_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_org_pct ?? '' %>"></div>
+        <div class="form-field"><label>Position (20%)</label><input name="m2_position_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_position_pct ?? '' %>"></div>
+        <div class="form-field"><label>Difficulties (10%)</label><input name="m2_difficulties_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_difficulties_pct ?? '' %>"></div>
+        <div class="form-field"><label>Environment (10%)</label><input name="m2_environment_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_environment_pct ?? '' %>"></div>
+        <div class="form-field"><label>Evaluation (20%)</label><input name="m2_evaluation_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_evaluation_pct ?? '' %>"></div>
+        <div class="form-field"><label>Conclusion (5%)</label><input name="m2_conclusion_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_conclusion_pct ?? '' %>"></div>
+        <div class="form-field"><label>Layout (15%)</label><input name="m2_layout_pct" type="number" step="0.1" min="0" max="100" required value="<%= r.m2_layout_pct ?? '' %>"></div>
+      </div>
+
+      <% if (r.fail_reason) { %>
+        <div class="alert alert-error small" style="margin-bottom:0.75rem;"><%= r.fail_reason %></div>
+      <% } %>
+      <button type="submit" class="btn btn-ink btn-sm">Calculate & Save Form E Marks</button>
+    </form>
+  </section>
+<% }); %>
+
+<%- include('../partials/shell-end') %>

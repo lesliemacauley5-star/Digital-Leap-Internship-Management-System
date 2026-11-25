@@ -16,6 +16,10 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const placementRoutes = require('./routes/placementRoutes');
 const logRoutes = require('./routes/logRoutes');
 const supervisionRoutes = require('./routes/supervisionRoutes');
+const formRoutes = require('./routes/formRoutes');
+const evaluationRoutes = require('./routes/evaluationRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const managementRoutes = require('./routes/managementRoutes');
 
 function createApp() {
   const app = express();
@@ -84,6 +88,10 @@ function createApp() {
   app.use('/', placementRoutes);
   app.use('/', logRoutes);
   app.use('/', supervisionRoutes);
+  app.use('/', formRoutes);
+  app.use('/', evaluationRoutes);
+  app.use('/', reportRoutes);
+  app.use('/', managementRoutes);
 
   // 8. 404 handler
   app.use((req, res) => {

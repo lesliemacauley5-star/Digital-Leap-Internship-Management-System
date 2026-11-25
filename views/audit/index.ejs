@@ -1,0 +1,51 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Admin Only · Append-Only Security Trail</div>
+    <h1>System Audit Log</h1>
+  </div>
+</div>
+
+<form method="get" action="/audit" class="editorial-block" style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;padding:0.9rem 1.25rem;">
+  <div class="form-field" style="margin:0;flex:1;min-width:200px;">
+    <label for="search">Search Details / Actor</label>
+    <input id="search" name="search" type="text" value="<%= search %>" placeholder="Filter by keyword…">
+  </div>
+  <div class="form-field" style="margin:0;min-width:210px;">
+    <label for="action">Action Type</label>
+    <select id="action" name="action">
+      <option value="">All actions</option>
+      <% actions.forEach(function(a) { %>
+        <option value="<%= a %>" <%= action === a ? 'selected' : '' %>><%= a %></option>
+      <% }); %>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-ink btn-sm">Filter</button>
+</form>
+
+<section class="editorial-block">
+  <div class="editorial-block-head">
+    <h2>Recorded Events</h2>
+    <span class="mono small muted"><%= logs.length %> entries shown</span>
+  </div>
+  <div class="table-wrap">
+    <table class="ed-table">
+      <thead><tr><th>Timestamp</th><th>Action</th><th>Actor & Role</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
+      <tbody>
+        <% logs.forEach(function(a) { %>
+          <tr>
+            <td class="mono small" style="white-space:nowrap;"><%= a.created_at %></td>
+            <td class="mono small"><strong><%= a.action %></strong></td>
+            <td class="small"><%= a.actor_name || 'System' %><div class="mono muted"><%= a.actor_role || '' %></div></td>
+            <td class="mono small"><%= a.entity %><%= a.entity_id ? '#' + a.entity_id : '' %></td>
+            <td class="small"><%= a.details %></td>
+            <td class="mono small muted"><%= a.ip_address || '—' %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('../partials/shell-end') %>

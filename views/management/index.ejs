@@ -1,0 +1,67 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">University Management · Offline Local Analytics</div>
+    <h1>Management Dashboard & Reports</h1>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="/management/export/csv" class="btn btn-sm">Export CSV</a>
+    <a href="/management/export/pdf" target="_blank" class="btn btn-primary btn-sm">Export Summary PDF</a>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-cell"><div class="stat-label">Students</div><div class="stat-value"><%= stats.totalStudents %></div></div>
+  <div class="stat-cell"><div class="stat-label">Active Placements</div><div class="stat-value"><%= stats.activePlacements %></div></div>
+  <div class="stat-cell"><div class="stat-label">Daily Logs</div><div class="stat-value"><%= stats.totalLogs %></div></div>
+  <div class="stat-cell"><div class="stat-label">Passed</div><div class="stat-value"><%= stats.passCount %></div></div>
+  <div class="stat-cell"><div class="stat-label">Failed</div><div class="stat-value" style="color:var(--red);"><%= stats.failCount %></div></div>
+</div>
+
+<!-- Data container read by /js/charts.js (keeps CSP script-src 'self' strict with zero inline JS) -->
+<div id="chart-data" data-payload="<%= chartPayload %>" hidden></div>
+
+<div class="split-2">
+  <section class="editorial-block">
+    <div class="editorial-block-head"><h2>Placements by Host Organisation</h2></div>
+    <canvas id="orgChart" height="190"></canvas>
+  </section>
+  <section class="editorial-block">
+    <div class="editorial-block-head"><h2>Daily Log Activity by Week</h2></div>
+    <canvas id="weekChart" height="190"></canvas>
+  </section>
+</div>
+
+<section class="editorial-block">
+  <div class="editorial-block-head">
+    <h2>Master Internship & Assessment Register</h2>
+    <span class="mono small muted"><%= summaryRows.length %> placements</span>
+  </div>
+  <div class="table-wrap">
+    <table class="ed-table">
+      <thead>
+        <tr><th>Student ID</th><th>Name</th><th>Organisation</th><th>Track</th><th>Logs</th><th>M1</th><th>M2</th><th>Outcome</th></tr>
+      </thead>
+      <tbody>
+        <% summaryRows.forEach(function(r) { %>
+          <tr>
+            <td class="mono"><%= r.student_no %></td>
+            <td><strong><%= r.student_name %></strong></td>
+            <td><%= r.org_name %></td>
+            <td><%= r.track %></td>
+            <td class="mono"><%= r.logs_count %></td>
+            <td class="mono"><%= r.m1_total_pct != null ? r.m1_total_pct + '%' : '—' %></td>
+            <td class="mono"><%= r.m2_total_pct != null ? r.m2_total_pct + '%' : '—' %></td>
+            <td><span class="badge badge-<%= r.overall_outcome === 'Pass' ? 'pass' : (r.overall_outcome === 'Fail' ? 'fail' : 'pending') %>"><%= r.overall_outcome || 'Pending' %></span></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="/vendor/chartjs/chart.umd.min.js"></script>
+<script src="/js/charts.js"></script>
+
+<%- include('../partials/shell-end') %>

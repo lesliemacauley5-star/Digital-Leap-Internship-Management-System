@@ -1,0 +1,183 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Official LEAP Forms · Appendices III – IX</div>
+    <h1>Digital Forms (A2, A3, B, C, D1, D2 & E)</h1>
+  </div>
+</div>
+
+<% if (currentUser.role !== 'student' && allPlacements.length > 1) { %>
+  <form method="get" action="/forms" class="editorial-block" style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;padding:0.9rem 1.25rem;">
+    <div class="form-field" style="margin:0;min-width:280px;flex:1;">
+      <label for="placement_id">Viewing Forms For</label>
+      <select id="placement_id" name="placement_id">
+        <% allPlacements.forEach(function(p) { %>
+          <option value="<%= p.id %>" <%= placement && placement.id === p.id ? 'selected' : '' %>>
+            <%= p.student_name %> (<%= p.student_no %>) — <%= p.org_name %>
+          </option>
+        <% }); %>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-ink btn-sm">Switch Intern</button>
+  </form>
+<% } %>
+
+<% if (!placement) { %>
+  <section class="editorial-block"><p class="muted">No placement found. Forms become available once an internship placement exists.</p></section>
+<% } else { %>
+  <!-- Quick PDF Export Bar for ALL 7 Forms (A2, A3, B, C, D1, D2, E) -->
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>PDF Exports with University & LEAP Header — <%= placement.student_name %></h2>
+      <span class="mono small muted"><%= placement.student_no %></span>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <% ['A2','A3','B','C','D1','D2','E'].forEach(function(code) { %>
+        <a href="/forms/<%= placement.id %>/<%= code %>/pdf" target="_blank" class="btn btn-sm">Form <%= code %> PDF</a>
+      <% }); %>
+    </div>
+  </section>
+
+  <div class="split-2">
+    <!-- Form A2 -->
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2>Form A2 — Industrial Training Agreement</h2>
+        <span class="badge badge-<%= formMap.A2 ? formMap.A2.status : 'Pending' %>"><%= formMap.A2 ? formMap.A2.status : 'Not Submitted' %></span>
+      </div>
+      <ol class="small muted" style="padding-left:1.2rem;margin-bottom:1rem;">
+        <% A2_RULES.slice(0, 6).forEach(function(r) { %><li><%= r %></li><% }); %>
+        <li><em>…plus rules 7–12 (included in full in the Form A2 PDF export).</em></li>
+      </ol>
+      <form method="post" action="/forms/<%= placement.id %>/A2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-field">
+          <label style="display:flex;align-items:center;gap:0.5rem;text-transform:none;font-family:var(--font-sans);font-size:0.9rem;">
+            <input type="checkbox" name="agreed_rules" value="1" <%= formMap.A2 && formMap.A2.data.agreed_rules ? 'checked' : '' %> required>
+            I agree to abide by all 12 rules of the Industrial Training Agreement.
+          </label>
+        </div>
+        <div class="form-field">
+          <label for="a2_date">Date Signed</label>
+          <input id="a2_date" name="signed_date" type="date" value="<%= (formMap.A2 && formMap.A2.data.signed_date) || placement.start_date %>">
+        </div>
+        <button type="submit" class="btn btn-ink btn-sm">Save Form A2</button>
+      </form>
+    </section>
+
+    <!-- Form A3 -->
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2>Form A3 — Placement Agreement</h2>
+        <span class="badge badge-<%= formMap.A3 ? formMap.A3.status : 'Pending' %>"><%= formMap.A3 ? formMap.A3.status : 'Not Submitted' %></span>
+      </div>
+      <form method="post" action="/forms/<%= placement.id %>/A3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-field">
+          <label for="a3_choice">Placement Decision</label>
+          <select id="a3_choice" name="choice">
+            <option value="Committee" <%= formMap.A3 && formMap.A3.data.choice === 'Committee' ? 'selected' : '' %>>Allow LEAP committee to decide my organisation</option>
+            <option value="Own" <%= !formMap.A3 || formMap.A3.data.choice === 'Own' ? 'selected' : '' %>>I choose to determine my own placement</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label style="display:flex;align-items:center;gap:0.5rem;text-transform:none;font-family:var(--font-sans);font-size:0.9rem;">
+            <input type="checkbox" name="acknowledged" value="1" <%= formMap.A3 && formMap.A3.data.acknowledged ? 'checked' : '' %> required>
+            I have read and understood the LEAP Internship Guidebook.
+          </label>
+        </div>
+        <div class="form-field">
+          <label for="a3_date">Date Signed</label>
+          <input id="a3_date" name="signed_date" type="date" value="<%= (formMap.A3 && formMap.A3.data.signed_date) || placement.start_date %>">
+        </div>
+        <button type="submit" class="btn btn-ink btn-sm">Save Form A3</button>
+      </form>
+    </section>
+
+    <!-- Form B -->
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2>Form B — Industrial Training Notification 2</h2>
+        <span class="badge badge-<%= formMap.B ? formMap.B.status : 'Pending' %>"><%= formMap.B ? formMap.B.status : 'Not Submitted' %></span>
+      </div>
+      <form method="post" action="/forms/<%= placement.id %>/B">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-field">
+          <label for="b_date">Commencing Date</label>
+          <input id="b_date" name="commencing_date" type="date" value="<%= (formMap.B && formMap.B.data.commencing_date) || placement.start_date %>" required>
+        </div>
+        <div class="form-field">
+          <label for="b_name">Host Certifier Name</label>
+          <input id="b_name" name="certifier_name" type="text" value="<%= (formMap.B && formMap.B.data.certifier_name) || placement.supervisor_name || '' %>" required>
+        </div>
+        <div class="form-field">
+          <label for="b_desig">Certifier Designation</label>
+          <input id="b_desig" name="certifier_designation" type="text" value="<%= (formMap.B && formMap.B.data.certifier_designation) || placement.supervisor_position || '' %>" required>
+        </div>
+        <button type="submit" class="btn btn-ink btn-sm"><%= currentUser.role === 'supervisor' ? 'Certify Form B' : 'Submit Form B' %></button>
+      </form>
+    </section>
+
+    <!-- Form C -->
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2>Form C — Student's Report Details</h2>
+        <span class="badge badge-<%= formMap.C ? formMap.C.status : 'Pending' %>"><%= formMap.C ? formMap.C.status : 'Not Submitted' %></span>
+      </div>
+      <form method="post" action="/forms/<%= placement.id %>/C">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-field">
+          <label for="c_sup">Host Supervisor Name</label>
+          <input id="c_sup" name="host_supervisor" type="text" value="<%= (formMap.C && formMap.C.data.host_supervisor) || placement.supervisor_name || '' %>" required>
+        </div>
+        <div class="form-field">
+          <label for="c_desig">Host Supervisor Designation</label>
+          <input id="c_desig" name="designation" type="text" value="<%= (formMap.C && formMap.C.data.designation) || placement.supervisor_position || '' %>" required>
+        </div>
+        <button type="submit" class="btn btn-ink btn-sm">Save Form C</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Student Self-Evaluation (10% of Module 1) -->
+  <% if (currentUser.role === 'student') { %>
+    <section class="editorial-block">
+      <div class="editorial-block-head">
+        <h2>Student Self-Evaluation (10% of Module 1)</h2>
+        <% if (evalMap.SELF) { %>
+          <span class="badge badge-pass">Submitted: <%= evalMap.SELF.total_pct %>%</span>
+        <% } %>
+      </div>
+      <form method="post" action="/evaluations">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="placement_id" value="<%= placement.id %>">
+        <input type="hidden" name="form_type" value="SELF">
+        <div class="form-grid">
+          <% [
+            ['objectives','Achieved personal internship objectives'],
+            ['theory','Applied classroom theories in industry'],
+            ['skills','Developed new technical skills'],
+            ['time','Time management and punctuality'],
+            ['comms','Clear workplace communication'],
+            ['team','Teamwork and collaboration'],
+            ['conduct','Professional etiquette & conduct'],
+            ['overall','Overall value of internship']
+          ].forEach(function(pair) { %>
+            <div class="form-field">
+              <label for="self_<%= pair[0] %>"><%= pair[1] %> (1–5)</label>
+              <input id="self_<%= pair[0] %>" name="score_<%= pair[0] %>" type="number" min="1" max="5" required value="<%= (evalMap.SELF && evalMap.SELF.scores[pair[0]]) || 4 %>">
+            </div>
+          <% }); %>
+          <div class="form-field full">
+            <label for="self_comments">Self-Reflection Summary</label>
+            <textarea id="self_comments" name="comments" rows="2"><%= (evalMap.SELF && evalMap.SELF.comments) || '' %></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Submit Self-Evaluation</button>
+      </form>
+    </section>
+  <% } %>
+<% } %>
+
+<%- include('../partials/shell-end') %>

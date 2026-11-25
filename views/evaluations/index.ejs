@@ -1,0 +1,86 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Host Organisation Supervisor · Week 6 (D1) & Week 12 (D2)</div>
+    <h1>Student Evaluations (Form D1 & D2)</h1>
+  </div>
+</div>
+
+<div class="split-2">
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Submitted Evaluations</h2>
+      <span class="mono small muted"><%= evaluations.length %> records</span>
+    </div>
+    <% if (evaluations.length === 0) { %>
+      <p class="small muted">No evaluations submitted yet.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="ed-table">
+          <thead><tr><th>Intern</th><th>Form</th><th>Score</th><th>Standing</th><th>PDF</th></tr></thead>
+          <tbody>
+            <% evaluations.forEach(function(ev) { %>
+              <tr>
+                <td><strong><%= ev.student_name %></strong><div class="mono small muted"><%= ev.student_no %></div></td>
+                <td class="mono"><strong><%= ev.form_type %></strong></td>
+                <td class="mono"><strong><%= ev.total_pct %>%</strong></td>
+                <td><span class="badge <%= ev.is_adverse ? 'badge-fail' : 'badge-pass' %>"><%= ev.is_adverse ? 'Adverse' : 'Satisfactory' %></span></td>
+                <td>
+                  <% if (ev.form_type === 'D1' || ev.form_type === 'D2') { %>
+                    <a href="/forms/<%= ev.placement_id %>/<%= ev.form_type %>/pdf" target="_blank" class="btn btn-sm">PDF</a>
+                  <% } else { %>—<% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="editorial-block">
+    <div class="editorial-block-head">
+      <h2>Submit Form D1 (Week 6) or D2 (Week 12)</h2>
+    </div>
+    <form method="post" action="/evaluations">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-field">
+        <label for="placement_id">Intern</label>
+        <select id="placement_id" name="placement_id" required>
+          <% placements.forEach(function(p) { %>
+            <option value="<%= p.id %>"><%= p.student_name %> (<%= p.student_no %>) — <%= p.org_name %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="form_type">Evaluation Stage</label>
+        <select id="form_type" name="form_type" required>
+          <option value="D1">Form D1 — Week 6 Midpoint Evaluation</option>
+          <option value="D2">Form D2 — Week 12 Final Evaluation (40% of Module 1)</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <% D_CRITERIA.forEach(function(pair) { %>
+          <div class="form-field">
+            <label for="d_<%= pair[0] %>"><%= pair[1] %> (1–5)</label>
+            <input id="d_<%= pair[0] %>" name="score_<%= pair[0] %>" type="number" min="1" max="5" value="4" required>
+          </div>
+        <% }); %>
+      </div>
+      <div class="form-field">
+        <label style="display:flex;align-items:center;gap:0.5rem;text-transform:none;font-family:var(--font-sans);font-size:0.9rem;">
+          <input type="checkbox" name="is_adverse" value="1">
+          Flag as an <strong>Adverse Evaluation</strong> (automatic Fail under Guidebook s4.9)
+        </label>
+      </div>
+      <div class="form-field">
+        <label for="comments">Supervisor Remarks</label>
+        <textarea id="comments" name="comments" rows="3" required placeholder="Comment on work attitude, technical growth, and professionalism…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Submit Evaluation</button>
+    </form>
+  </section>
+</div>
+
+<%- include('../partials/shell-end') %>
