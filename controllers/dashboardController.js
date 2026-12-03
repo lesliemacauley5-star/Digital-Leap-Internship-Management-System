@@ -118,7 +118,7 @@ async function renderDashboard(req, res) {
     GROUP BY o.id, o.name
     ORDER BY placements DESC
   `);
-  const recentAudit = await queryAll(`
+  const recentAudits = await queryAll(`
     SELECT a.*, u.full_name AS actor_name
     FROM audit_logs a
     LEFT JOIN users u ON u.id = a.actor_user_id
@@ -128,7 +128,7 @@ async function renderDashboard(req, res) {
     title: 'Admin & Management Dashboard',
     stats,
     byOrg,
-    recentAudit,
+    recentAudits,
   });
 }
 
