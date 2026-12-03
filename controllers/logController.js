@@ -32,7 +32,9 @@ async function resolveTargetPlacement(req) {
   if (user.role === 'mentor') {
     all = await queryAll(listSql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC', [user.id]);
   } else if (user.role === 'supervisor') {
-    all = await queryAll(listSql + ' WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?) ORDER BY pl.id DESC', [user.id, user.organization_id, user.organization_id]);
+    all = user.organization_id
+      ? await queryAll(listSql + ' WHERE pl.supervisor_id = ? OR pl.organization_id = ? ORDER BY pl.id DESC', [user.id, user.organization_id])
+      : await queryAll(listSql + ' WHERE pl.supervisor_id = ? ORDER BY pl.id DESC', [user.id]);
   } else {
     all = await queryAll(listSql + ' ORDER BY pl.id DESC');
   }

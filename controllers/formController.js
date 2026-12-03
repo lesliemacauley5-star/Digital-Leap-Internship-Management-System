@@ -43,7 +43,9 @@ async function resolvePlacementForUser(req) {
   `;
   let all = [];
   if (user.role === 'mentor') all = await queryAll(sql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC', [user.id]);
-  else if (user.role === 'supervisor') all = await queryAll(sql + ' WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?) ORDER BY pl.id DESC', [user.id, user.organization_id, user.organization_id]);
+  else if (user.role === 'supervisor') all = user.organization_id
+    ? await queryAll(sql + ' WHERE pl.supervisor_id = ? OR pl.organization_id = ? ORDER BY pl.id DESC', [user.id, user.organization_id])
+    : await queryAll(sql + ' WHERE pl.supervisor_id = ? ORDER BY pl.id DESC', [user.id]);
   else all = await queryAll(sql + ' ORDER BY pl.id DESC');
 
   if (reqId) {

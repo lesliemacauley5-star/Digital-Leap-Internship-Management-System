@@ -41,7 +41,9 @@ async function listEvaluations(req, res) {
     JOIN organizations o ON o.id = pl.organization_id
   `;
   const placements = user.role === 'supervisor'
-    ? await queryAll(sql + ' WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?) ORDER BY pl.id DESC', [user.id, user.organization_id, user.organization_id])
+    ? (user.organization_id
+        ? await queryAll(sql + ' WHERE pl.supervisor_id = ? OR pl.organization_id = ? ORDER BY pl.id DESC', [user.id, user.organization_id])
+        : await queryAll(sql + ' WHERE pl.supervisor_id = ? ORDER BY pl.id DESC', [user.id]))
     : await queryAll(sql + ' ORDER BY pl.id DESC');
 
   const allEvals = await queryAll(`

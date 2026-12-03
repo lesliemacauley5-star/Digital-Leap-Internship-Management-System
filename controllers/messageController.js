@@ -25,7 +25,9 @@ async function listAccessiblePlacements(user) {
     return queryAll(baseSql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC', [user.id]);
   }
   if (user.role === 'supervisor') {
-    return queryAll(baseSql + ' WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?) ORDER BY pl.id DESC', [user.id, user.organization_id, user.organization_id]);
+    return user.organization_id
+      ? queryAll(baseSql + ' WHERE pl.supervisor_id = ? OR pl.organization_id = ? ORDER BY pl.id DESC', [user.id, user.organization_id])
+      : queryAll(baseSql + ' WHERE pl.supervisor_id = ? ORDER BY pl.id DESC', [user.id]);
   }
   return queryAll(baseSql + ' ORDER BY pl.id DESC LIMIT 40');
 }

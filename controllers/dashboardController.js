@@ -91,7 +91,7 @@ async function renderDashboard(req, res) {
   }
 
   if (user.role === 'supervisor') {
-    const interns = await queryAll(`
+    const supSql = `
       SELECT pl.*, u.full_name AS student_name, s.student_no, o.name AS org_name,
              (SELECT COUNT(*) FROM daily_logs dl WHERE dl.placement_id = pl.id AND dl.status = 'Submitted') AS pending_logs,
              (SELECT COUNT(*) FROM evaluations ev WHERE ev.placement_id = pl.id AND ev.form_type = 'D1') AS d1_done,
@@ -100,9 +100,10 @@ async function renderDashboard(req, res) {
       JOIN students s ON s.id = pl.student_id
       JOIN users u ON u.id = s.user_id
       JOIN organizations o ON o.id = pl.organization_id
-      WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?)
-      ORDER BY pl.id DESC
-    `, [user.id, user.organization_id, user.organization_id]);
+    `;
+    const interns = user.organization_id
+      ? await queryAll(supSql + ' WHERE pl.supervisor_id = ? OR pl.organization_id = ? ORDER BY pl.id DESC', [user.id, user.organization_id])
+      : await queryAll(supSql + ' WHERE pl.supervisor_id = ? ORDER BY pl.id DESC', [user.id]);
     return res.render('dashboard/supervisor', {
       title: 'Host Organisation Supervisor Dashboard',
       interns,
