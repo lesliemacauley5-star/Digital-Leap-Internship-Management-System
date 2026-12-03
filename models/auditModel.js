@@ -1,28 +1,26 @@
-// Append-only audit trail helper (Admin-only visibility).
-const { getDb } = require('../db/database');
+// Append-only audit trail helper (Admin-only visibility, dual SQLite / PostgreSQL).
+const { queryAll, execute } = require('../db/database');
 
-function logAudit({ user = null, action, entity, entityId = null, details = '', ip = '' }) {
+async function logAudit({ user = null, action, entity, entityId = null, details = '', ip = '' }) {
   try {
-    getDb().prepare(`
+    await execute(`
       INSERT INTO audit_logs (actor_user_id, actor_role, action, entity, entity_id, details, ip_address)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(
+    `, [
       user ? user.id : null,
       user ? user.role : 'anonymous',
       action,
       entity,
       entityId,
       details,
-      ip || ''
-    );
+      ip || '',
+    ]);
   } catch (err) {
-    // Never crash a user request if audit logging hits a transient error
     if (process.env.NODE_ENV !== 'test') console.error('Audit log error:', err.message);
   }
 }
 
-function listAuditLogs({ limit = 100, action = '', search = '' } = {}) {
-  const db = getDb();
+async function listAuditLogs({ limit = 100, action = '', search = '' } = {}) {
   const where = [];
   const params = [];
   if (action) {
@@ -43,7 +41,7 @@ function listAuditLogs({ limit = 100, action = '', search = '' } = {}) {
     LIMIT ?
   `;
   params.push(Number(limit));
-  return db.prepare(sql).all(...params);
+  return queryAll(sql, params);
 }
 
 module.exports = { logAudit, listAuditLogs };

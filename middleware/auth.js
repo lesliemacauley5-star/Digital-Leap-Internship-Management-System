@@ -1,6 +1,7 @@
 // Authentication, Role-Based Access Control (RBAC), and record ownership checks.
 const userModel = require('../models/userModel');
 const placementModel = require('../models/placementModel');
+const { getUnreadCount } = require('../models/notificationModel');
 
 const ROLE_LABELS = {
   student: 'Student (Intern)',
@@ -11,8 +12,9 @@ const ROLE_LABELS = {
 };
 
 // Loads the signed-in user into req.user and res.locals for views.
-function attachUser(req, res, next) {
+async function attachUser(req, res, next) {
   res.locals.currentUser = null;
+  res.locals.unreadNotifications = 0;
   res.locals.roleLabels = ROLE_LABELS;
   res.locals.flash = req.session ? req.session.flash || null : null;
   if (req.session && req.session.flash) {
@@ -20,10 +22,11 @@ function attachUser(req, res, next) {
   }
 
   if (req.session && req.session.userId) {
-    const user = userModel.findUserById(req.session.userId);
+    const user = await userModel.findUserById(req.session.userId);
     if (user && user.is_active) {
       req.user = user;
       res.locals.currentUser = user;
+      res.locals.unreadNotifications = await getUnreadCount(user.id);
     } else {
       req.session.destroy(() => {});
     }
@@ -76,9 +79,9 @@ function canAccessPlacement(user, placement) {
 }
 
 function requirePlacementAccess(paramName = 'placementId') {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const id = Number(req.params[paramName] || (req.body && req.body.placement_id));
-    const placement = placementModel.getPlacementById(id);
+    const placement = await placementModel.getPlacementById(id);
     if (!placement) {
       return res.status(404).render('errors/404', { title: 'Not Found', message: 'Placement record not found.' });
     }

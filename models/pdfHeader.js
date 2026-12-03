@@ -15,29 +15,29 @@ function drawPdfHeader(doc, { documentTitle, subtitle = '' }) {
 
   // University logo (top-left, aspect ratio preserved)
   if (fs.existsSync(UNI_LOGO)) {
-    doc.image(UNI_LOGO, left, top, { fit: [130, 56] });
+    doc.image(UNI_LOGO, left, top, { fit: [155, 72] });
   }
   // LEAP logo (top-right, aspect ratio preserved)
   if (fs.existsSync(LEAP_LOGO)) {
-    doc.image(LEAP_LOGO, right - 88, top + 6, { fit: [88, 42], align: 'right' });
+    doc.image(LEAP_LOGO, right - 110, top + 6, { fit: [110, 56], align: 'right' });
   }
 
   // Institutional title block
   doc.fillColor('#0B0B0C')
     .font('Helvetica-Bold').fontSize(11)
-    .text('LIMKOKWING UNIVERSITY OF CREATIVE TECHNOLOGY — SIERRA LEONE', left + 138, top + 4, { width: width - 234, align: 'center' });
+    .text('LIMKOKWING UNIVERSITY OF CREATIVE TECHNOLOGY — SIERRA LEONE', left + 162, top + 4, { width: width - 278, align: 'center' });
   doc.font('Helvetica').fontSize(8.5).fillColor('#575752')
-    .text('Digital LEAP Internship Management System (Digital-Leap-Internship-Management-System)', left + 138, top + 20, { width: width - 234, align: 'center' });
+    .text('Digital LEAP Internship Management System (Digital-Leap-Internship-Management-System)', left + 162, top + 24, { width: width - 278, align: 'center' });
   doc.font('Helvetica-Bold').fontSize(13).fillColor('#0B0B0C')
-    .text(documentTitle, left + 138, top + 36, { width: width - 234, align: 'center' });
+    .text(documentTitle, left + 162, top + 42, { width: width - 278, align: 'center' });
 
   if (subtitle) {
     doc.font('Helvetica').fontSize(8.5).fillColor('#575752')
-      .text(subtitle, left + 138, top + 53, { width: width - 234, align: 'center' });
+      .text(subtitle, left + 162, top + 60, { width: width - 278, align: 'center' });
   }
 
   // Horizontal editorial rule
-  const ruleY = top + 70;
+  const ruleY = top + 82;
   doc.strokeColor('#0B0B0C').lineWidth(1.5).moveTo(left, ruleY).lineTo(right, ruleY).stroke();
   doc.strokeColor('#E10600').lineWidth(1).moveTo(left, ruleY + 3).lineTo(left + 72, ruleY + 3).stroke();
 
@@ -52,8 +52,8 @@ function drawPdfFooter(doc) {
   doc.save();
   doc.strokeColor('#E4E2DC').lineWidth(0.75).moveTo(left, y - 6).lineTo(right, y - 6).stroke();
   doc.font('Helvetica').fontSize(7.5).fillColor('#575752')
-    .text('Digital LEAP Internship Management System · COMP 217 Final Project', left, y, { width: (right - left) / 2, align: 'left' });
-  doc.text('Designed and developed by Leslie M. Macauley', left + (right - left) / 2, y, { width: (right - left) / 2, align: 'right' });
+    .text('Digital LEAP Internship Management System · Limkokwing University, Sierra Leone', left, y, { width: (right - left) / 2, align: 'left' });
+  doc.text('Designed by BSEM 2102-Group B Semester 5', left + (right - left) / 2, y, { width: (right - left) / 2, align: 'right' });
   doc.restore();
 }
 

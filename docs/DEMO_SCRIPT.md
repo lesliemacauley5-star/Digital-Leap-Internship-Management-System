@@ -8,10 +8,10 @@
 ## Minute 0:00 – 1:00 · Login, Brand Identity & Automatic Eligibility
 1. Show `/login`: point out the Limkokwing University logo, trimmed LEAP logo, official COMP 217 title, black-and-white editorial theme, and offline operation (zero internet needed).
 2. Click **Register & Check Eligibility** (`/register`) briefly to show the 78-credit, 2.00 GPA, and probation rules, then return to `/login`.
-3. Sign in as **`hassan.tarawally@student.luct.sl`** (64 credits) — show the red **Ineligible** verdict and blocked placement application, then click **Sign out**.
+3. Sign in as **`hassan.tarawally@gmail.com`** (64 credits) — show the red **Ineligible** verdict and blocked placement application, then click **Sign out**.
 
 ## Minute 1:00 – 2:30 · Student Workspace, 12-Week Ribbon & Daily Log Book
-1. Sign in as **`leslie.macauley@student.luct.sl`** (96 credits, GPA 3.68).
+1. Sign in as **`leslie.macauley@gmail.com`** (96 credits, GPA 3.68).
 2. Point out the **Automatic Eligibility Verification** (all PASS), the **12-Segment Week Ribbon**, and the **Calendar Heat-Strip**. Toggle **Dark mode** in the sidebar to show the university logo stays crisp on its white panel, then toggle back to light mode.
 3. Click **Daily Log Book** (`/logs`): highlight the **Missing-Entry Warning**, automatic **Weekly Summaries**, and locked `APPROVED` entries.
 4. Click **+ New Daily Entry**, enter `2026-10-12` (Week 6 auto-calculated), fill tasks, and click **Submit for Supervisor Sign-Off**.
@@ -22,7 +22,7 @@
 2. Click **Final Report** (`/reports`): note the Week 15 deadline check and `.pdf`/`.docx` validation (mention `.exe` files are rejected with HTTP 400). Sign out.
 
 ## Minute 3:30 – 4:30 · Host Organisation Supervisor (Sign-Off Locking & Form D2)
-1. Sign in as **`supervisor@dsti.gov.example`**.
+1. Sign in as **`supervisordsti@gmail.com`**.
 2. Click **Sign Off Daily Logs** (`/logs`): find the entry Leslie just submitted, add a comment, and click **Sign Off**. Explain that it is now **permanently locked** in both Express and SQLite triggers.
 3. Click **Evaluations (D1 / D2)** (`/evaluations`): show the 10-criterion Form D1/D2 form and adverse-evaluation flag. Sign out.
 

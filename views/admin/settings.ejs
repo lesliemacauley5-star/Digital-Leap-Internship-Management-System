@@ -1,0 +1,38 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">System Configuration</div>
+    <h1>Semester & Eligibility Settings</h1>
+    <p class="muted" style="margin:0;">Configure LEAP semester dates, final report deadlines, and academic eligibility thresholds.</p>
+  </div>
+  <a href="/admin/users" class="btn">← Users & Organisations</a>
+</div>
+
+<section class="card" style="max-width:720px;">
+  <form method="post" action="/admin/settings">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-grid">
+      <% settings.forEach(function(s) { %>
+        <div class="form-field <%= s.key === 'semester_label' ? 'full' : '' %>">
+          <label for="set_<%= s.key %>"><%= s.key.replace(/_/g, ' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); }) %></label>
+          <% if (s.key.includes('date') || s.key.includes('deadline')) { %>
+            <input id="set_<%= s.key %>" name="<%= s.key %>" type="date" required value="<%= s.value %>">
+          <% } else if (s.key === 'min_credits' || s.key === 'pass_mark') { %>
+            <input id="set_<%= s.key %>" name="<%= s.key %>" type="number" required value="<%= s.value %>">
+          <% } else if (s.key === 'min_gpa') { %>
+            <input id="set_<%= s.key %>" name="<%= s.key %>" type="number" step="0.01" min="0" max="4" required value="<%= s.value %>">
+          <% } else { %>
+            <input id="set_<%= s.key %>" name="<%= s.key %>" type="text" required value="<%= s.value %>">
+          <% } %>
+          <span class="small muted"><%= s.description %></span>
+        </div>
+      <% }); %>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:1.15rem;">
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/shell-end') %>

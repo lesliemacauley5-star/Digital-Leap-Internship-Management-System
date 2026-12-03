@@ -35,7 +35,7 @@ describe('Security — Injection, XSS, CSRF, Lockout & Auth Guards', () => {
     const agent = request.agent(app);
     const g = await agent.get('/login');
     const csrfLogin = (g.text.match(/name="_csrf" value="([^"]+)"/) || [])[1];
-    await agent.post('/login').type('form').send({ _csrf: csrfLogin, email: 'leslie.macauley@student.luct.sl', password: 'Leap@2026!' });
+    await agent.post('/login').type('form').send({ _csrf: csrfLogin, email: 'leslie.macauley@gmail.com', password: 'Leap@2026!' });
 
     const newPage = await agent.get('/logs/new');
     const csrf = (newPage.text.match(/name="_csrf" value="([^"]+)"/) || [])[1];
@@ -58,7 +58,7 @@ describe('Security — Injection, XSS, CSRF, Lockout & Auth Guards', () => {
     const agent = request.agent(app);
     await agent.get('/login');
     const res = await agent.post('/login').type('form').send({
-      email: 'leslie.macauley@student.luct.sl',
+      email: 'leslie.macauley@gmail.com',
       password: 'Leap@2026!',
     });
     expect(res.status).toBe(403);
@@ -72,7 +72,7 @@ describe('Security — Injection, XSS, CSRF, Lockout & Auth Guards', () => {
     for (let i = 0; i < 5; i++) {
       const r = await agent.post('/login').type('form').send({
         _csrf: csrf,
-        email: 'leslie.macauley@student.luct.sl',
+        email: 'leslie.macauley@gmail.com',
         password: 'WrongPassword1!',
       });
       lastStatus = r.status;
@@ -82,7 +82,7 @@ describe('Security — Injection, XSS, CSRF, Lockout & Auth Guards', () => {
     // Even the correct password is blocked while locked
     const retry = await agent.post('/login').type('form').send({
       _csrf: csrf,
-      email: 'leslie.macauley@student.luct.sl',
+      email: 'leslie.macauley@gmail.com',
       password: 'Leap@2026!',
     });
     expect(retry.status).toBe(423);

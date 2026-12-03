@@ -1,0 +1,98 @@
+/* ============================================================================
+   Digital LEAP Internship Management System — Shared Design Tokens
+   Change any colour, radius, shadow, or font here to update the whole app.
+   ============================================================================ */
+
+:root {
+  /* Core surfaces */
+  --bg: #F6F5F1;
+  --surface: #FFFFFF;
+  --surface-soft: #F0EEE8;
+  --surface-hover: #ECEAE3;
+
+  /* Brand & text */
+  --ink: #151517;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
+  --border: #E6E4DD;
+
+  /* Primary action (Limkokwing red — buttons & key highlights only) */
+  --red: #E10600;
+  --red-hover: #C20500;
+  --red-soft: #FEECEB;
+  --red-text: #A80702;
+
+  /* Friendly status & chart accents (WCAG AA pairs) */
+  --teal: #12A594;
+  --teal-soft: #E6F7F5;
+  --teal-text: #0B6E63;
+
+  --amber: #F5A623;
+  --amber-soft: #FEF5E4;
+  --amber-text: #8A5300;
+
+  --blue: #3B82F6;
+  --blue-soft: #EAF2FF;
+  --blue-text: #1D4ED8;
+
+  --violet: #7C6CF0;
+  --violet-soft: #F1EFFE;
+  --violet-text: #4F3CC9;
+
+  --green: #22A06B;
+  --green-soft: #E7F7F0;
+  --green-text: #146B45;
+
+  /* Elevation & shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 8px rgba(21, 21, 23, 0.04);
+  --shadow-md: 0 6px 24px rgba(21, 21, 23, 0.07);
+  --shadow-fab: 0 10px 24px rgba(225, 6, 0, 0.30);
+
+  /* Typography (100% local @fontsource) */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Layout sizing */
+  --rail-collapsed: 76px;
+  --rail-expanded: 248px;
+  --bottom-nav-h: 68px;
+  --touch-min: 44px;
+}
+
+[data-theme="dark"] {
+  --bg: #121214;
+  --surface: #1C1C1F;
+  --surface-soft: #25252A;
+  --surface-hover: #2E2E35;
+
+  --ink: #F5F5F7;
+  --ink-secondary: #C4C4CC;
+  --ink-muted: #9898A3;
+  --border: #2C2C33;
+
+  --red-soft: #3A1211;
+  --red-text: #FF8C87;
+
+  --teal-soft: #0F2E2A;
+  --teal-text: #5CE1D2;
+
+  --amber-soft: #33250B;
+  --amber-text: #FCD078;
+
+  --blue-soft: #132544;
+  --blue-text: #93C5FD;
+
+  --violet-soft: #221D42;
+  --violet-text: #C4B5FD;
+
+  --green-soft: #0F2D1F;
+  --green-text: #6EE7B7;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.38);
+}

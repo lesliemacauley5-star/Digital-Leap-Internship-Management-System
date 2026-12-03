@@ -1,0 +1,68 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">LEAP Community</div>
+    <h1>Participants Directory</h1>
+    <p class="muted" style="margin:0;">Browse everyone participating in Digital LEAP — students, mentors, host supervisors, coordinator, and admin.</p>
+  </div>
+  <a href="/profile" class="btn btn-primary">Edit My Profile</a>
+</div>
+
+<form method="get" action="/people" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+  <% if (activeFilter) { %><input type="hidden" name="role" value="<%= activeFilter %>"><% } %>
+  <input type="search" name="q" value="<%= searchQuery || '' %>" placeholder="Search by name, Student ID (90500****), skill, or organisation..." style="flex:1;min-width:220px;">
+  <button type="submit" class="btn">Search</button>
+  <% if (searchQuery) { %><a href="/people<%= activeFilter ? '?role=' + activeFilter : '' %>" class="btn">Clear</a><% } %>
+</form>
+
+<div class="filter-pills" role="navigation" aria-label="Filter by role">
+  <% const qSuffix = searchQuery ? '&q=' + encodeURIComponent(searchQuery) : ''; %>
+  <a class="filter-pill <%= activeFilter === '' ? 'active' : '' %>" href="/people<%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>">All (<%= participants.length %>)</a>
+  <a class="filter-pill <%= activeFilter === 'student' ? 'active' : '' %>" href="/people?role=student<%= qSuffix %>">Students</a>
+  <a class="filter-pill <%= activeFilter === 'mentor' ? 'active' : '' %>" href="/people?role=mentor<%= qSuffix %>">Mentors</a>
+  <a class="filter-pill <%= activeFilter === 'supervisor' ? 'active' : '' %>" href="/people?role=supervisor<%= qSuffix %>">Host Supervisors</a>
+  <a class="filter-pill <%= activeFilter === 'coordinator' ? 'active' : '' %>" href="/people?role=coordinator<%= qSuffix %>">Coordinator</a>
+  <a class="filter-pill <%= activeFilter === 'admin' ? 'active' : '' %>" href="/people?role=admin<%= qSuffix %>">Admin</a>
+</div>
+
+<div class="directory-grid">
+  <% participants.forEach(function(p) { %>
+    <a href="/profile/<%= p.id %>" class="card directory-card">
+      <div class="directory-card-head">
+        <% if (p.avatar_path) { %>
+          <img class="profile-avatar-md" src="/profile/avatar/<%= p.id %>?v=<%= encodeURIComponent(p.avatar_path) %>" alt="<%= p.full_name %>">
+        <% } else { %>
+          <div class="profile-avatar-md profile-avatar-fallback"><%= p.initials %></div>
+        <% } %>
+        <div style="min-width:0;">
+          <div style="font-weight:700;font-size:1rem;line-height:1.25;"><%= p.full_name %></div>
+          <div class="small muted"><%= roleLabels[p.role] || p.role %></div>
+          <% if (p.student_no) { %>
+            <div class="mono muted" style="font-size:0.78rem;"><%= p.student_no %></div>
+          <% } else if (p.organization_name) { %>
+            <div class="small muted" style="font-size:0.8rem;"><%= p.organization_name %></div>
+          <% } else if (p.faculty_code) { %>
+            <div class="small muted" style="font-size:0.8rem;"><%= p.faculty_code %></div>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (p.headline) { %>
+        <div class="small" style="font-weight:600;margin-top:0.65rem;"><%= p.headline %></div>
+      <% } %>
+      <% if (p.bio) { %>
+        <p class="small muted directory-bio"><%= p.bio %></p>
+      <% } %>
+      <% if (p.skillsList && p.skillsList.length > 0) { %>
+        <div class="tag-list" style="margin-top:0.65rem;">
+          <% p.skillsList.forEach(function(tag) { %>
+            <span class="tag-pill"><%= tag %></span>
+          <% }); %>
+        </div>
+      <% } %>
+    </a>
+  <% }); %>
+</div>
+
+<%- include('../partials/shell-end') %>

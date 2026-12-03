@@ -11,13 +11,13 @@ function showLogin(req, res) {
   res.render('auth/login', { title: 'Sign In', error: null, email: '' });
 }
 
-function handleLogin(req, res) {
+async function handleLogin(req, res) {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
-  const user = userModel.findUserByEmail(email);
+  const user = await userModel.findUserByEmail(email);
 
   if (!user || !user.is_active) {
-    logAudit({ action: 'LOGIN_FAILED', entity: 'users', details: `Unknown or inactive email: ${email}`, ip: req.ip });
+    await logAudit({ action: 'LOGIN_FAILED', entity: 'users', details: `Unknown or inactive email: ${email}`, ip: req.ip });
     return res.status(401).render('auth/login', {
       title: 'Sign In',
       error: 'Invalid email address or password.',
@@ -25,9 +25,8 @@ function handleLogin(req, res) {
     });
   }
 
-  // Enforce temporary account lockout after repeated failed attempts.
   if (userModel.isAccountLocked(user)) {
-    logAudit({ user, action: 'LOGIN_BLOCKED_LOCKED', entity: 'users', entityId: user.id, details: 'Account temporarily locked after failed attempts.', ip: req.ip });
+    await logAudit({ user, action: 'LOGIN_BLOCKED_LOCKED', entity: 'users', entityId: user.id, details: 'Account temporarily locked after failed attempts.', ip: req.ip });
     return res.status(423).render('auth/login', {
       title: 'Sign In',
       error: `This account is temporarily locked after ${userModel.LOCKOUT_THRESHOLD} failed sign-in attempts. Try again in ${userModel.LOCKOUT_MINUTES} minutes.`,
@@ -37,8 +36,8 @@ function handleLogin(req, res) {
 
   const valid = bcrypt.compareSync(password, user.password_hash);
   if (!valid) {
-    const status = userModel.recordFailedLogin(user.id);
-    logAudit({ user, action: 'LOGIN_FAILED', entity: 'users', entityId: user.id, details: `Wrong password (attempt ${status.attempts}).`, ip: req.ip });
+    const status = await userModel.recordFailedLogin(user.id);
+    await logAudit({ user, action: 'LOGIN_FAILED', entity: 'users', entityId: user.id, details: `Wrong password (attempt ${status.attempts}).`, ip: req.ip });
     const msg = status.locked
       ? `Account locked for ${userModel.LOCKOUT_MINUTES} minutes after ${userModel.LOCKOUT_THRESHOLD} failed attempts.`
       : 'Invalid email address or password.';
@@ -49,9 +48,8 @@ function handleLogin(req, res) {
     });
   }
 
-  userModel.recordSuccessfulLogin(user.id);
+  await userModel.recordSuccessfulLogin(user.id);
 
-  // Regenerate session ID on login to prevent session fixation attacks.
   req.session.regenerate((err) => {
     if (err) {
       return res.status(500).render('auth/login', { title: 'Sign In', error: 'Could not start session. Please try again.', email });
@@ -63,19 +61,19 @@ function handleLogin(req, res) {
   });
 }
 
-function showRegister(req, res) {
+async function showRegister(req, res) {
   if (req.user) return res.redirect('/dashboard');
   res.render('auth/register', {
     title: 'Student Registration',
-    programmes: userModel.listProgrammes(),
+    programmes: await userModel.listProgrammes(),
     errors: [],
     form: {},
     eligibilityPreview: null,
   });
 }
 
-function handleRegister(req, res) {
-  const programmes = userModel.listProgrammes();
+async function handleRegister(req, res) {
+  const programmes = await userModel.listProgrammes();
   const form = req.body || {};
   const valErrors = validationResult(req).array().map((e) => e.msg);
 
@@ -83,7 +81,7 @@ function handleRegister(req, res) {
   if (!pwCheck.valid) valErrors.push(pwCheck.message);
   if (form.password !== form.confirm_password) valErrors.push('Passwords do not match.');
 
-  if (userModel.findUserByEmail(form.email)) {
+  if (await userModel.findUserByEmail(form.email)) {
     valErrors.push('An account with that email address already exists.');
   }
 
@@ -98,7 +96,7 @@ function handleRegister(req, res) {
   }
 
   try {
-    const created = userModel.registerStudent({
+    const created = await userModel.registerStudent({
       email: form.email,
       password: form.password,
       full_name: form.full_name,
@@ -119,7 +117,7 @@ function handleRegister(req, res) {
       on_probation: form.on_probation === '1' || form.on_probation === 'on',
     });
 
-    logAudit({
+    await logAudit({
       user: { id: created.userId, role: 'student' },
       action: 'STUDENT_REGISTERED',
       entity: 'students',
@@ -140,7 +138,7 @@ function handleRegister(req, res) {
       req.session.save(() => res.redirect('/dashboard'));
     });
   } catch (err) {
-    const msg = String(err.message || '').includes('UNIQUE')
+    const msg = /UNIQUE|duplicate key/i.test(String(err.message || ''))
       ? 'That student number or email is already registered.'
       : 'Could not complete registration. Please check your inputs.';
     return res.status(400).render('auth/register', {

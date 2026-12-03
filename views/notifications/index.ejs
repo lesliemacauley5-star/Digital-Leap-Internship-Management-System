@@ -1,0 +1,46 @@
+<%- include('../partials/shell-start') %>
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Activity Feed</div>
+    <h1>Notifications</h1>
+    <p class="muted" style="margin:0;">Stay updated on placements, daily log sign-offs, evaluations, grading, and messages.</p>
+  </div>
+  <% if (notifications.some(function(n) { return !n.is_read; })) { %>
+    <form method="post" action="/notifications/read-all">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn">Mark all as read</button>
+    </form>
+  <% } %>
+</div>
+
+<% if (notifications.length === 0) { %>
+  <section class="card" style="text-align:center;padding:2.5rem 1.25rem;">
+    <h2 style="margin-bottom:0.35rem;">You're all caught up</h2>
+    <p class="muted" style="margin:0;">New updates about your placements, logs, forms, and messages will appear here.</p>
+  </section>
+<% } else { %>
+  <div class="notif-list">
+    <% notifications.forEach(function(n) { %>
+      <div class="card notif-item <%= n.is_read ? '' : 'unread' %>">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <% if (!n.is_read) { %><span class="notif-dot" aria-label="Unread"></span><% } %>
+            <strong><%= n.title %></strong>
+            <span class="small muted mono"><%= n.created_at %></span>
+          </div>
+          <p class="small" style="margin:0.35rem 0 0 0;"><%= n.message %></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
+          <form method="post" action="/notifications/<%= n.id %>/read">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="next" value="<%= n.link || '/notifications' %>">
+            <button type="submit" class="btn"><%= n.link && n.link !== '/notifications' ? 'Open →' : 'Mark read' %></button>
+          </form>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- include('../partials/shell-end') %>

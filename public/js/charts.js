@@ -1,8 +1,10 @@
-// Offline Chart.js visualisations for the Management Dashboard (CSP-safe external script).
+// Offline Chart.js visualisations with the friendly LEAP mobile-app palette.
 document.addEventListener('DOMContentLoaded', function () {
   var el = document.getElementById('chart-data');
   if (!el || typeof Chart === 'undefined') return;
   var data = JSON.parse(el.getAttribute('data-payload') || '{}');
+
+  var palette = ['#12A594', '#3B82F6', '#7C6CF0', '#F5A623', '#22A06B', '#E10600'];
 
   var orgCtx = document.getElementById('orgChart');
   if (orgCtx) {
@@ -13,15 +15,18 @@ document.addEventListener('DOMContentLoaded', function () {
         datasets: [{
           label: 'Placements',
           data: data.orgCounts || [],
-          backgroundColor: '#0B0B0C',
-          borderColor: '#0B0B0C',
-          borderWidth: 1,
+          backgroundColor: (data.orgCounts || []).map(function (_, i) { return palette[i % palette.length]; }),
+          borderRadius: 10,
+          borderSkipped: false,
         }],
       },
       options: {
         responsive: true,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(120,120,130,0.12)' } },
+          x: { grid: { display: false } },
+        },
       },
     });
   }
@@ -35,17 +40,22 @@ document.addEventListener('DOMContentLoaded', function () {
         datasets: [{
           label: 'Daily Log Entries',
           data: data.weekCounts || [],
-          borderColor: '#E10600',
-          backgroundColor: 'rgba(225, 6, 0, 0.08)',
-          borderWidth: 2,
-          tension: 0.2,
+          borderColor: '#12A594',
+          backgroundColor: 'rgba(18, 165, 148, 0.14)',
+          pointBackgroundColor: '#E10600',
+          pointRadius: 5,
+          borderWidth: 3,
+          tension: 0.35,
           fill: true,
         }],
       },
       options: {
         responsive: true,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(120,120,130,0.12)' } },
+          x: { grid: { display: false } },
+        },
       },
     });
   }

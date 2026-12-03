@@ -4,7 +4,7 @@
 **Display Name:** Digital LEAP Internship Management System  
 **Module:** COMP 217 System Analysis and Design, Final Project  
 **Institution:** Limkokwing University of Creative Technology, Sierra Leone  
-**Author:** Designed and developed by Leslie M. Macauley
+**Author:** Designed by BSEM 2102-Group B Semester 5
 
 ---
 
@@ -43,11 +43,11 @@ Open **http://localhost:3000** in your browser.
 
 | Role | Email | Notes |
 |---|---|---|
-| **Student (Eligible, Active)** | `leslie.macauley@student.luct.sl` | 96 credits, GPA 3.68, placed at DSTI |
-| **Student (Ineligible Demo)** | `hassan.tarawally@student.luct.sl` | 64 credits (< 78 minimum) — blocked from applying |
+| **Student (Eligible, Active)** | `leslie.macauley@gmail.com` | 96 credits, GPA 3.68, placed at DSTI |
+| **Student (Ineligible Demo)** | `hassan.tarawally@gmail.com` | 64 credits (< 78 minimum) — blocked from applying |
 | **LEAP Coordinator** | `coordinator@limkokwing.edu.sl` | Reviews applications, assigns mentors & supervisors |
 | **Academic Supervisor (Mentor)** | `mentor1@limkokwing.edu.sl` | Logs Week 3 contact, Weeks 7–11 visits & Form E grades |
-| **Host Organisation Supervisor** | `supervisor@dsti.gov.example` | Signs off & locks daily logs, submits Forms D1 & D2 |
+| **Host Organisation Supervisor** | `supervisordsti@gmail.com` | Signs off & locks daily logs, submits Forms D1 & D2 |
 | **Admin / Management** | `admin@limkokwing.edu.sl` | Management Chart.js analytics, CSV/PDF export & Audit Log |
 
 ---

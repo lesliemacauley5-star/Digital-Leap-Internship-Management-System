@@ -16,8 +16,10 @@ const { seedDatabase } = require('../../db/seed');
 const { createApp } = require('../../app');
 
 const SHOT_DIR = path.join(ROOT, 'docs', 'screenshots');
+const MOBILE_SHOT_DIR = path.join(SHOT_DIR, 'mobile');
 const RESULTS_DIR = path.join(ROOT, 'test-results');
 fs.mkdirSync(SHOT_DIR, { recursive: true });
+fs.mkdirSync(MOBILE_SHOT_DIR, { recursive: true });
 fs.mkdirSync(RESULTS_DIR, { recursive: true });
 
 async function run() {
@@ -79,7 +81,7 @@ async function run() {
     // 2. Student workflow (dashboard, week ribbon, dark mode, daily log book, forms)
     await recordTest('E2E-02', 'Student signs in, views eligibility & 12-week ribbon, switches dark mode, opens Daily Log Book & Forms', 'Student dashboard, dark mode, logs, and forms render cleanly', async () => {
       const ctx = await browser.newContext();
-      const page = await loginPage(ctx, 'leslie.macauley@student.luct.sl');
+      const page = await loginPage(ctx, 'leslie.macauley@gmail.com');
       await page.waitForSelector('.week-ribbon');
       await page.screenshot({ path: path.join(SHOT_DIR, '02-student-dashboard.png'), fullPage: true });
 
@@ -128,7 +130,7 @@ async function run() {
     // 5. Host Organisation Supervisor workflow
     await recordTest('E2E-05', 'Host Supervisor views supervised interns and Form D1/D2 evaluations', 'Supervisor dashboard and evaluation screen render', async () => {
       const ctx = await browser.newContext();
-      const page = await loginPage(ctx, 'supervisor@dsti.gov.example');
+      const page = await loginPage(ctx, 'supervisordsti@gmail.com');
       await page.screenshot({ path: path.join(SHOT_DIR, '11-supervisor-dashboard.png'), fullPage: true });
       await page.goto(`${baseUrl}/evaluations`, { waitUntil: 'networkidle' });
       await page.screenshot({ path: path.join(SHOT_DIR, '12-supervisor-evaluations.png'), fullPage: true });
@@ -148,6 +150,62 @@ async function run() {
       await page.screenshot({ path: path.join(SHOT_DIR, '14-admin-audit-log.png'), fullPage: true });
       await ctx.close();
       return 'Management charts and Admin-only audit log verified';
+    });
+
+    // 7. Phone-size (390x844) mobile screenshots of every main screen
+    await recordTest('E2E-07', 'Mobile (390px) layout renders cleanly across Login, Student, Daily Log, Wizard, Mentor, Supervisor & Management', 'Mobile bottom nav, FAB, cards and forms fit 390px width without overflow', async () => {
+      const mCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const mPage = await mCtx.newPage();
+
+      await mPage.goto(`${baseUrl}/login`, { waitUntil: 'networkidle' });
+      await mPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm01-login.png'), fullPage: true });
+
+      // Student phone screens
+      await mPage.fill('#email', 'leslie.macauley@gmail.com');
+      await mPage.fill('#password', 'Leap@2026!');
+      await Promise.all([mPage.waitForNavigation({ waitUntil: 'networkidle' }), mPage.click('button[type="submit"]')]);
+      await mPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm02-student-home.png'), fullPage: true });
+
+      await mPage.goto(`${baseUrl}/logs`, { waitUntil: 'networkidle' });
+      await mPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm03-daily-log.png'), fullPage: true });
+
+      await mPage.goto(`${baseUrl}/logs/new`, { waitUntil: 'networkidle' });
+      await mPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm04-log-wizard.png'), fullPage: true });
+      await mCtx.close();
+
+      // Mentor phone screen
+      const menCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const menPage = await menCtx.newPage();
+      await menPage.goto(`${baseUrl}/login`, { waitUntil: 'networkidle' });
+      await menPage.fill('#email', 'mentor1@limkokwing.edu.sl');
+      await menPage.fill('#password', 'Leap@2026!');
+      await Promise.all([menPage.waitForNavigation({ waitUntil: 'networkidle' }), menPage.click('button[type="submit"]')]);
+      await menPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm05-mentor-home.png'), fullPage: true });
+      await menCtx.close();
+
+      // Supervisor phone screen
+      const supCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const supPage = await supCtx.newPage();
+      await supPage.goto(`${baseUrl}/login`, { waitUntil: 'networkidle' });
+      await supPage.fill('#email', 'supervisordsti@gmail.com');
+      await supPage.fill('#password', 'Leap@2026!');
+      await Promise.all([supPage.waitForNavigation({ waitUntil: 'networkidle' }), supPage.click('button[type="submit"]')]);
+      await supPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm06-supervisor-home.png'), fullPage: true });
+      await supCtx.close();
+
+      // Admin management phone screen
+      const admCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const admPage = await admCtx.newPage();
+      await admPage.goto(`${baseUrl}/login`, { waitUntil: 'networkidle' });
+      await admPage.fill('#email', 'admin@limkokwing.edu.sl');
+      await admPage.fill('#password', 'Leap@2026!');
+      await Promise.all([admPage.waitForNavigation({ waitUntil: 'networkidle' }), admPage.click('button[type="submit"]')]);
+      await admPage.goto(`${baseUrl}/management`, { waitUntil: 'networkidle' });
+      await admPage.waitForTimeout(300);
+      await admPage.screenshot({ path: path.join(MOBILE_SHOT_DIR, 'm07-management-mobile.png'), fullPage: true });
+      await admCtx.close();
+
+      return '7 phone-size (390px) screenshots saved in docs/screenshots/mobile/';
     });
   } finally {
     await browser.close();

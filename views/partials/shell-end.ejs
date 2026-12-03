@@ -1,10 +1,136 @@
     </main>
 
     <footer class="site-footer">
-      <span><strong><%= appName %></strong> · COMP 217 System Analysis and Design, Final Project</span>
-      <span>Designed and developed by Leslie M. Macauley</span>
+      <span><strong><%= appName %></strong> · Limkokwing University of Creative Technology, Sierra Leone</span>
+      <span>Designed by BSEM 2102-Group B Semester 5</span>
     </footer>
   </div>
 </div>
+
+<!-- Floating Round "+" Button on Mobile & Desktop for Students ("Add today's log") -->
+<% if (currentUser && currentUser.role === 'student' && !currentPath.startsWith('/logs/new')) { %>
+  <a href="/logs/new" class="fab-add" title="Add today's log" aria-label="Add today's log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </a>
+<% } %>
+
+<!-- Mobile Bottom Tab Bar (4-5 clean icons tailored to each role) -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a class="bottom-tab <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+    <span>Home</span>
+  </a>
+
+  <% if (currentUser.role === 'student') { %>
+    <a class="bottom-tab <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      <span>Daily Log</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Placement</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      <span>Forms</span>
+    </a>
+  <% } else if (currentUser.role === 'mentor') { %>
+    <a class="bottom-tab <%= currentPath.startsWith('/supervision') ? 'active' : '' %>" href="/supervision">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Visits</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8"/></svg>
+      <span>Logs</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/assessments') ? 'active' : '' %>" href="/assessments">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Grade</span>
+    </a>
+  <% } else if (currentUser.role === 'supervisor') { %>
+    <a class="bottom-tab <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+      <span>Sign-Off</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/evaluations') ? 'active' : '' %>" href="/evaluations">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>
+      <span>Evaluate</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+      <span>Forms</span>
+    </a>
+  <% } else { %>
+    <a class="bottom-tab <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Placements</span>
+    </a>
+    <a class="bottom-tab <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Analytics</span>
+    </a>
+    <% if (currentUser.role === 'admin') { %>
+      <a class="bottom-tab <%= currentPath.startsWith('/audit') ? 'active' : '' %>" href="/audit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Audit</span>
+      </a>
+    <% } %>
+  <% } %>
+
+  <button type="button" class="bottom-tab" data-open-more>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+
+<!-- "More" Bottom Sheet (Secondary items + Profile + Sign Out) -->
+<div id="sheet-backdrop" class="sheet-backdrop"></div>
+<div id="more-sheet" class="more-sheet" role="dialog" aria-label="More options">
+  <div class="sheet-handle"></div>
+  <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.9rem;">
+    <% if (currentUser.avatar_path) { %>
+      <img class="profile-avatar-md" src="/profile/avatar/<%= currentUser.id %>?v=<%= encodeURIComponent(currentUser.avatar_path) %>" alt="<%= currentUser.full_name %>">
+    <% } else { %>
+      <div class="profile-avatar-md profile-avatar-fallback"><%= currentUser.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map(function(w){ return w[0]; }).join('').toUpperCase() %></div>
+    <% } %>
+    <div style="min-width:0;">
+      <div style="font-weight:700;font-size:1.05rem;"><%= currentUser.full_name %></div>
+      <div class="small muted"><%= roleLabels[currentUser.role] || currentUser.role %> · <%= currentUser.email %></div>
+    </div>
+  </div>
+  <div class="sheet-list">
+    <a class="sheet-item" href="/profile"><span>My Profile & Photo</span><span>→</span></a>
+    <a class="sheet-item" href="/notifications"><span>Notifications<%= unreadNotifications > 0 ? ' (' + unreadNotifications + ')' : '' %></span><span>→</span></a>
+    <a class="sheet-item" href="/messages"><span>Placement Messages</span><span>→</span></a>
+    <a class="sheet-item" href="/people"><span>Participants Directory</span><span>→</span></a>
+    <% if (currentUser.role === 'admin' || currentUser.role === 'coordinator') { %>
+      <a class="sheet-item" href="/admin/users"><span>Users & Host Organisations</span><span>→</span></a>
+    <% } %>
+    <% if (currentUser.role === 'admin') { %>
+      <a class="sheet-item" href="/admin/settings"><span>Semester & Policy Settings</span><span>→</span></a>
+    <% } %>
+    <% if (currentUser.role === 'student') { %>
+      <a class="sheet-item" href="/forms"><span>LEAP Forms (A2–E)</span><span>→</span></a>
+      <a class="sheet-item" href="/reports"><span>Upload Final Report</span><span>→</span></a>
+    <% } else if (currentUser.role === 'mentor') { %>
+      <a class="sheet-item" href="/reports"><span>Submitted Reports</span><span>→</span></a>
+      <a class="sheet-item" href="/forms"><span>Student Forms</span><span>→</span></a>
+    <% } else if (currentUser.role === 'coordinator') { %>
+      <a class="sheet-item" href="/forms"><span>All Forms & PDFs</span><span>→</span></a>
+      <a class="sheet-item" href="/reports"><span>Submitted Reports</span><span>→</span></a>
+    <% } else if (currentUser.role === 'admin') { %>
+      <a class="sheet-item" href="/audit"><span>Security Audit Log</span><span>→</span></a>
+      <a class="sheet-item" href="/management"><span>Management Analytics</span><span>→</span></a>
+    <% } %>
+    <button type="button" class="sheet-item" data-theme-toggle>Dark mode</button>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="sheet-item" style="color:var(--red-text);background:var(--red-soft);">
+        <span>Sign out</span><span>→</span>
+      </button>
+    </form>
+  </div>
+</div>
+
 </body>
 </html>

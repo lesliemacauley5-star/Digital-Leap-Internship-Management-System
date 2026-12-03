@@ -1,82 +1,73 @@
 <%- include('../partials/shell-start') %>
+<% const firstName = (currentUser.full_name || '').split(' ')[0]; %>
 
 <div class="page-header">
   <div>
-    <div class="eyebrow">LEAP Office · Coordinator Workspace</div>
-    <h1>Internship Coordination Overview</h1>
+    <div class="eyebrow">LEAP Office · Internship Coordination Overview</div>
+    <h1 data-greeting="<%= firstName %>">Welcome, <%= firstName %></h1>
+    <p class="muted small" style="margin:0;">Approve new applications, assign mentors, and track semester progress.</p>
   </div>
-  <a href="/placements" class="btn btn-primary">Manage All Placements</a>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="/placements" class="btn btn-primary">Review Placements</a>
+    <a href="/management" class="btn">Analytics</a>
+  </div>
 </div>
 
 <div class="stat-strip">
-  <div class="stat-cell">
-    <div class="stat-label">Registered Students</div>
+  <div class="stat-cell accent-blue">
+    <div class="stat-label">Students</div>
     <div class="stat-value"><%= stats.totalStudents %></div>
   </div>
-  <div class="stat-cell">
-    <div class="stat-label">Pending Applications</div>
-    <div class="stat-value" style="color:var(--red);"><%= stats.pendingApplications %></div>
+  <div class="stat-cell accent-red">
+    <div class="stat-label">Pending Approval</div>
+    <div class="stat-value"><%= stats.pendingApplications %></div>
   </div>
-  <div class="stat-cell">
+  <div class="stat-cell accent-teal">
     <div class="stat-label">Active Placements</div>
     <div class="stat-value"><%= stats.activePlacements %></div>
   </div>
-  <div class="stat-cell">
+  <div class="stat-cell accent-green">
     <div class="stat-label">Completed</div>
     <div class="stat-value"><%= stats.completedPlacements %></div>
   </div>
-  <div class="stat-cell">
-    <div class="stat-label">Total Daily Logs</div>
-    <div class="stat-value"><%= stats.totalLogs %></div>
-  </div>
 </div>
 
-<section class="editorial-block">
+<section class="card">
   <div class="editorial-block-head">
-    <h2>Applications Awaiting Coordinator Decision</h2>
-    <span class="mono small muted"><%= pendingPlacements.length %> pending</span>
+    <h2>Applications Awaiting Decision</h2>
+    <span class="badge <%= pendingPlacements.length > 0 ? 'badge-pending' : 'badge-pass' %>"><%= pendingPlacements.length %> pending</span>
   </div>
   <% if (pendingPlacements.length === 0) { %>
-    <p class="muted small">All submitted internship applications have been reviewed.</p>
+    <p class="muted small" style="margin:0;">All internship applications have been reviewed.</p>
   <% } else { %>
-    <div class="table-wrap">
-      <table class="ed-table">
-        <thead>
-          <tr><th>Student</th><th>ID</th><th>Credits / GPA</th><th>Track & Organisation</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-          <% pendingPlacements.forEach(function(p) { %>
-            <tr>
-              <td><strong><%= p.student_name %></strong></td>
-              <td class="mono"><%= p.student_no %></td>
-              <td class="mono"><%= p.credits_completed %> cr · <%= Number(p.gpa).toFixed(2) %></td>
-              <td><%= p.track %> — <%= p.org_name %></td>
-              <td><a href="/placements" class="btn btn-sm btn-primary">Review</a></td>
-            </tr>
-          <% }); %>
-        </tbody>
-      </table>
-    </div>
+    <ul class="check-list">
+      <% pendingPlacements.forEach(function(p) { %>
+        <li>
+          <div>
+            <strong><%= p.student_name %></strong> <span class="mono small muted">(<%= p.student_no %>)</span>
+            <div class="small muted"><%= p.track %> · <%= p.org_name %> · <%= p.credits_completed %> cr · GPA <%= Number(p.gpa).toFixed(2) %></div>
+          </div>
+          <a href="/placements" class="btn btn-sm btn-primary">Review</a>
+        </li>
+      <% }); %>
+    </ul>
   <% } %>
 </section>
 
-<section class="editorial-block">
+<section class="card">
   <div class="editorial-block-head">
-    <h2>Recent Internship Placements</h2>
+    <h2>Recent Placements</h2>
+    <a href="/placements" class="btn btn-sm">View All</a>
   </div>
   <div class="table-wrap">
     <table class="ed-table">
-      <thead>
-        <tr><th>Student</th><th>ID</th><th>Organisation</th><th>Track</th><th>Mentor</th><th>Status</th></tr>
-      </thead>
+      <thead><tr><th>Student</th><th>Organisation</th><th>Track</th><th>Status</th></tr></thead>
       <tbody>
-        <% recentPlacements.forEach(function(p) { %>
+        <% recentPlacements.slice(0, 6).forEach(function(p) { %>
           <tr>
-            <td><strong><%= p.student_name %></strong></td>
-            <td class="mono"><%= p.student_no %></td>
+            <td><strong><%= p.student_name %></strong><div class="mono small muted"><%= p.student_no %></div></td>
             <td><%= p.org_name %></td>
-            <td><%= p.track %></td>
-            <td><%= p.mentor_name || 'Unassigned' %></td>
+            <td><span class="badge badge-blue"><%= p.track %></span></td>
             <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
           </tr>
         <% }); %>

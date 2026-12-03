@@ -1,28 +1,27 @@
-// Daily Log Book controller: entries, draft/submit, supervisor sign-off + lock,
-// automatic weekly summaries, missing-entry warning, and typed PDF export.
+// Daily Log Book controller (dual SQLite / PostgreSQL).
 const PDFDocument = require('pdfkit');
-const { getDb } = require('../db/database');
+const { queryAll, execute } = require('../db/database');
 const userModel = require('../models/userModel');
 const placementModel = require('../models/placementModel');
 const logModel = require('../models/logModel');
 const { drawPdfHeader, drawPdfFooter } = require('../models/pdfHeader');
 const { logAudit } = require('../models/auditModel');
+const { createNotification } = require('../models/notificationModel');
 const { setFlash, canAccessPlacement } = require('../middleware/auth');
 
-function resolveTargetPlacement(req) {
-  const db = getDb();
+async function resolveTargetPlacement(req) {
   const user = req.user;
   const requestedId = Number(req.query.placement_id || req.params.placementId || (req.body && req.body.placement_id) || 0);
 
   if (user.role === 'student') {
-    const stu = userModel.findStudentByUserId(user.id);
-    const p = stu ? placementModel.getPlacementByStudentId(stu.id) : null;
+    const stu = await userModel.findStudentByUserId(user.id);
+    const p = stu ? await placementModel.getPlacementByStudentId(stu.id) : null;
     if (!p) return { placement: null, allPlacements: [] };
     if (requestedId && requestedId !== p.id) return { forbidden: true };
-    return { placement: placementModel.getPlacementById(p.id), allPlacements: [p] };
+    return { placement: await placementModel.getPlacementById(p.id), allPlacements: [p] };
   }
 
-  let listSql = `
+  const listSql = `
     SELECT pl.id, pl.status, pl.track, pl.start_date, u.full_name AS student_name, s.student_no, o.name AS org_name
     FROM placements pl
     JOIN students s ON s.id = pl.student_id
@@ -31,26 +30,26 @@ function resolveTargetPlacement(req) {
   `;
   let all = [];
   if (user.role === 'mentor') {
-    all = db.prepare(listSql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC').all(user.id);
+    all = await queryAll(listSql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC', [user.id]);
   } else if (user.role === 'supervisor') {
-    all = db.prepare(listSql + ' WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?) ORDER BY pl.id DESC').all(user.id, user.organization_id, user.organization_id);
+    all = await queryAll(listSql + ' WHERE pl.supervisor_id = ? OR (? IS NOT NULL AND pl.organization_id = ?) ORDER BY pl.id DESC', [user.id, user.organization_id, user.organization_id]);
   } else {
-    all = db.prepare(listSql + ' ORDER BY pl.id DESC').all();
+    all = await queryAll(listSql + ' ORDER BY pl.id DESC');
   }
 
   if (requestedId) {
-    const p = placementModel.getPlacementById(requestedId);
+    const p = await placementModel.getPlacementById(requestedId);
     if (!p) return { placement: null, allPlacements: all };
     if (!canAccessPlacement(user, p)) return { forbidden: true };
     return { placement: p, allPlacements: all };
   }
 
-  const first = all[0] ? placementModel.getPlacementById(all[0].id) : null;
+  const first = all[0] ? await placementModel.getPlacementById(all[0].id) : null;
   return { placement: first, allPlacements: all };
 }
 
-function showLogBook(req, res) {
-  const resolved = resolveTargetPlacement(req);
+async function showLogBook(req, res) {
+  const resolved = await resolveTargetPlacement(req);
   if (resolved.forbidden) {
     return res.status(403).render('errors/403', { title: 'Access Denied', message: 'You cannot access another student\'s log book.' });
   }
@@ -67,11 +66,12 @@ function showLogBook(req, res) {
     });
   }
 
-  const logs = logModel.listLogsForPlacement(placement.id);
-  const summaries = logModel.listWeeklySummaries(placement.id);
-  const weekRibbon = placementModel.getWeekProgressForPlacement(placement.id);
+  const [logs, summaries, weekRibbon] = await Promise.all([
+    logModel.listLogsForPlacement(placement.id),
+    logModel.listWeeklySummaries(placement.id),
+    placementModel.getWeekProgressForPlacement(placement.id),
+  ]);
 
-  // Reference date: either latest logged date or 4 weeks from start so seeded demo shows realistic missing-entry warnings
   const latestLogDate = logs[0] ? logs[0].log_date : placement.start_date;
   const missingDays = logModel.findMissingWorkingDays(placement.start_date, logs.map((l) => l.log_date), latestLogDate);
 
@@ -86,9 +86,9 @@ function showLogBook(req, res) {
   });
 }
 
-function showNewLogForm(req, res) {
-  const stu = userModel.findStudentByUserId(req.user.id);
-  const placement = stu ? placementModel.getPlacementByStudentId(stu.id) : null;
+async function showNewLogForm(req, res) {
+  const stu = await userModel.findStudentByUserId(req.user.id);
+  const placement = stu ? await placementModel.getPlacementByStudentId(stu.id) : null;
   if (!placement) {
     setFlash(req, 'warning', 'You need an internship placement before creating daily log entries.');
     return res.redirect('/placements');
@@ -101,10 +101,10 @@ function showNewLogForm(req, res) {
   });
 }
 
-function showEditLogForm(req, res) {
-  const entry = logModel.getLogById(Number(req.params.id));
+async function showEditLogForm(req, res) {
+  const entry = await logModel.getLogById(Number(req.params.id));
   if (!entry) return res.status(404).render('errors/404', { title: 'Not Found', message: 'Log entry not found.' });
-  const placement = placementModel.getPlacementById(entry.placement_id);
+  const placement = await placementModel.getPlacementById(entry.placement_id);
   if (!canAccessPlacement(req.user, placement) || req.user.role !== 'student') {
     return res.status(403).render('errors/403', { title: 'Access Denied', message: 'You can only edit your own draft/submitted entries.' });
   }
@@ -115,10 +115,9 @@ function showEditLogForm(req, res) {
   res.render('logs/form', { title: 'Edit Daily Log Entry', placement, entry, error: null });
 }
 
-function saveLogEntry(req, res) {
-  const db = getDb();
-  const stu = userModel.findStudentByUserId(req.user.id);
-  const placement = stu ? placementModel.getPlacementByStudentId(stu.id) : null;
+async function saveLogEntry(req, res) {
+  const stu = await userModel.findStudentByUserId(req.user.id);
+  const placement = stu ? await placementModel.getPlacementByStudentId(stu.id) : null;
   if (!placement) {
     return res.status(400).redirect('/placements');
   }
@@ -131,7 +130,7 @@ function saveLogEntry(req, res) {
   } = req.body;
 
   if (editingId) {
-    const existing = logModel.getLogById(editingId);
+    const existing = await logModel.getLogById(editingId);
     if (!existing || existing.placement_id !== placement.id) {
       return res.status(403).render('errors/403', { title: 'Access Denied', message: 'Cannot edit this log entry.' });
     }
@@ -163,38 +162,46 @@ function saveLogEntry(req, res) {
 
   try {
     if (editingId) {
-      db.prepare(`
+      await execute(`
         UPDATE daily_logs
         SET log_date = ?, week_no = ?, hours_worked = ?, tasks_performed = ?, lessons_learned = ?,
             skills_gained = ?, progress_notes = ?, challenges = ?, own_performance = ?, strengths = ?,
             weaknesses = ?, improvements = ?, meeting_notes = ?, status = ?, updated_at = datetime('now')
         WHERE id = ?
-      `).run(
+      `, [
         log_date, dateCheck.weekNo, hrs, tasks_performed.trim(), (lessons_learned || '').trim(),
         (skills_gained || '').trim(), (progress_notes || '').trim(), (challenges || '').trim(),
         (own_performance || '').trim(), (strengths || '').trim(), (weaknesses || '').trim(),
-        (improvements || '').trim(), (meeting_notes || '').trim(), action, editingId
-      );
-      logModel.syncWeeklySummary(placement.id, dateCheck.weekNo);
-      logAudit({ user: req.user, action: 'LOG_UPDATED', entity: 'daily_logs', entityId: editingId, details: `Updated ${log_date} (${action}).`, ip: req.ip });
+        (improvements || '').trim(), (meeting_notes || '').trim(), action, editingId,
+      ]);
+      await logModel.syncWeeklySummary(placement.id, dateCheck.weekNo);
+      await logAudit({ user: req.user, action: 'LOG_UPDATED', entity: 'daily_logs', entityId: editingId, details: `Updated ${log_date} (${action}).`, ip: req.ip });
     } else {
-      const info = db.prepare(`
+      const info = await execute(`
         INSERT INTO daily_logs (placement_id, log_date, week_no, hours_worked, tasks_performed, lessons_learned,
           skills_gained, progress_notes, challenges, own_performance, strengths, weaknesses, improvements, meeting_notes, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
+      `, [
         placement.id, log_date, dateCheck.weekNo, hrs, tasks_performed.trim(), (lessons_learned || '').trim(),
         (skills_gained || '').trim(), (progress_notes || '').trim(), (challenges || '').trim(),
         (own_performance || '').trim(), (strengths || '').trim(), (weaknesses || '').trim(),
-        (improvements || '').trim(), (meeting_notes || '').trim(), action
-      );
-      logModel.syncWeeklySummary(placement.id, dateCheck.weekNo);
-      logAudit({ user: req.user, action: 'LOG_CREATED', entity: 'daily_logs', entityId: info.lastInsertRowid, details: `Logged ${log_date} (Week ${dateCheck.weekNo}, ${action}).`, ip: req.ip });
+        (improvements || '').trim(), (meeting_notes || '').trim(), action,
+      ]);
+      await logModel.syncWeeklySummary(placement.id, dateCheck.weekNo);
+      await logAudit({ user: req.user, action: 'LOG_CREATED', entity: 'daily_logs', entityId: info.lastInsertRowid, details: `Logged ${log_date} (Week ${dateCheck.weekNo}, ${action}).`, ip: req.ip });
+    }
+    if (action === 'Submitted' && placement.supervisor_id) {
+      await createNotification({
+        userId: placement.supervisor_id,
+        title: 'Daily Log Submitted for Sign-Off',
+        message: `${req.user.full_name} submitted their daily log for ${log_date} (Week ${dateCheck.weekNo}).`,
+        link: `/logs?placement_id=${placement.id}`,
+      });
     }
     setFlash(req, 'success', action === 'Submitted' ? `Daily log for ${log_date} submitted for supervisor sign-off.` : `Draft saved for ${log_date}.`);
     res.redirect('/logs');
   } catch (err) {
-    const msg = String(err.message || '').includes('UNIQUE')
+    const msg = /UNIQUE|duplicate key/i.test(String(err.message || ''))
       ? `A daily log entry already exists for ${log_date}. Edit the existing entry instead.`
       : 'Could not save daily log entry.';
     return res.status(400).render('logs/form', {
@@ -206,13 +213,12 @@ function saveLogEntry(req, res) {
   }
 }
 
-function reviewLogEntry(req, res) {
-  const db = getDb();
+async function reviewLogEntry(req, res) {
   const id = Number(req.params.id);
-  const entry = logModel.getLogById(id);
+  const entry = await logModel.getLogById(id);
   if (!entry) return res.status(404).render('errors/404', { title: 'Not Found', message: 'Log entry not found.' });
 
-  const placement = placementModel.getPlacementById(entry.placement_id);
+  const placement = await placementModel.getPlacementById(entry.placement_id);
   if (!canAccessPlacement(req.user, placement)) {
     return res.status(403).render('errors/403', { title: 'Access Denied', message: 'Not authorised to review this intern\'s log.' });
   }
@@ -228,13 +234,13 @@ function reviewLogEntry(req, res) {
     return res.redirect(`/logs?placement_id=${placement.id}`);
   }
 
-  db.prepare(`
+  await execute(`
     UPDATE daily_logs
     SET status = ?, supervisor_comment = ?, signed_by = ?, signed_at = datetime('now'), updated_at = datetime('now')
     WHERE id = ?
-  `).run(decision, comment || 'Verified and signed off.', req.user.id, id);
+  `, [decision, comment || 'Verified and signed off.', req.user.id, id]);
 
-  logAudit({
+  await logAudit({
     user: req.user,
     action: decision === 'Approved' ? 'LOG_SIGNED_OFF' : 'LOG_REJECTED',
     entity: 'daily_logs',
@@ -243,19 +249,28 @@ function reviewLogEntry(req, res) {
     ip: req.ip,
   });
 
+  if (placement && placement.student_user_id) {
+    await createNotification({
+      userId: placement.student_user_id,
+      title: decision === 'Approved' ? `Daily Log Signed Off (${entry.log_date})` : `Daily Log Returned (${entry.log_date})`,
+      message: comment || (decision === 'Approved' ? 'Verified and signed off by your supervisor.' : 'Please review supervisor feedback and resubmit.'),
+      link: '/logs',
+    });
+  }
+
   setFlash(req, 'success', decision === 'Approved' ? `Entry for ${entry.log_date} signed off and locked.` : `Entry for ${entry.log_date} returned to student with feedback.`);
   res.redirect(`/logs?placement_id=${placement.id}`);
 }
 
-function exportLogbookPdf(req, res) {
-  const placement = placementModel.getPlacementById(Number(req.params.placementId));
+async function exportLogbookPdf(req, res) {
+  const placement = await placementModel.getPlacementById(Number(req.params.placementId));
   if (!placement) return res.status(404).render('errors/404', { title: 'Not Found', message: 'Placement not found.' });
   if (!canAccessPlacement(req.user, placement)) {
     return res.status(403).render('errors/403', { title: 'Access Denied', message: 'Not authorised to export this log book.' });
   }
 
-  const logs = logModel.listLogsForPlacement(placement.id).reverse(); // chronological
-  const summaries = logModel.listWeeklySummaries(placement.id);
+  const logs = (await logModel.listLogsForPlacement(placement.id)).reverse();
+  const summaries = await logModel.listWeeklySummaries(placement.id);
 
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="LEAP-Logbook-${placement.student_no.replace(/[^A-Za-z0-9]/g, '-')}.pdf"`);
@@ -268,14 +283,12 @@ function exportLogbookPdf(req, res) {
     subtitle: 'Appendix II — Daily Record of Tasks & Weekly Summary',
   });
 
-  // Metadata block
   doc.font('Helvetica-Bold').fontSize(9.5).text(`Student Name: `, { continued: true }).font('Helvetica').text(`${placement.student_name}   (${placement.student_no})`);
   doc.font('Helvetica-Bold').text(`Programme: `, { continued: true }).font('Helvetica').text(`${placement.programme_name} — ${placement.faculty_name}`);
   doc.font('Helvetica-Bold').text(`Host Organisation: `, { continued: true }).font('Helvetica').text(`${placement.org_name} (${placement.track} Track · ${placement.department})`);
   doc.font('Helvetica-Bold').text(`Placement Dates: `, { continued: true }).font('Helvetica').text(`${placement.start_date} to ${placement.end_date}`);
   doc.moveDown(0.8);
 
-  // Weekly Summaries Table
   doc.font('Helvetica-Bold').fontSize(11).text('Part 1 — Automatic Weekly Summaries (Weeks 1–12)');
   doc.moveDown(0.3);
   if (summaries.length === 0) {
@@ -308,7 +321,6 @@ function exportLogbookPdf(req, res) {
     doc.moveDown(0.45);
   }
 
-  // Stamp footer on every page
   const range = doc.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) {
     doc.switchToPage(i);

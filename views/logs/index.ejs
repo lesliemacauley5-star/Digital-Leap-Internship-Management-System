@@ -2,23 +2,23 @@
 
 <div class="page-header">
   <div>
-    <div class="eyebrow">Appendix II · Daily Work Diary & Weekly Record</div>
+    <div class="eyebrow">Internship Work Diary</div>
     <h1>Daily Log Book</h1>
   </div>
   <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
     <% if (placement) { %>
-      <a href="/logs/pdf/<%= placement.id %>" class="btn" target="_blank">Export Typed Log Book (PDF)</a>
+      <a href="/logs/pdf/<%= placement.id %>" class="btn btn-sm" target="_blank">Export PDF</a>
     <% } %>
     <% if (currentUser.role === 'student' && placement) { %>
-      <a href="/logs/new" class="btn btn-primary">+ New Daily Entry</a>
+      <a href="/logs/new" class="btn btn-primary btn-sm">+ Add Log</a>
     <% } %>
   </div>
 </div>
 
 <% if (currentUser.role !== 'student' && allPlacements.length > 1) { %>
-  <form method="get" action="/logs" class="editorial-block" style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;padding:0.9rem 1.25rem;">
-    <div class="form-field" style="margin:0;min-width:280px;flex:1;">
-      <label for="placement_id">Viewing Intern Log Book</label>
+  <form method="get" action="/logs" class="card" style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;padding:0.95rem 1.15rem;">
+    <div class="form-field" style="margin:0;min-width:240px;flex:1;">
+      <label for="placement_id">Viewing Intern</label>
       <select id="placement_id" name="placement_id">
         <% allPlacements.forEach(function(p) { %>
           <option value="<%= p.id %>" <%= placement && placement.id === p.id ? 'selected' : '' %>>
@@ -27,134 +27,135 @@
         <% }); %>
       </select>
     </div>
-    <button type="submit" class="btn btn-ink btn-sm">Switch Intern</button>
+    <button type="submit" class="btn btn-ink btn-sm">Switch</button>
   </form>
 <% } %>
 
 <% if (!placement) { %>
-  <section class="editorial-block">
-    <h2>No Active Placement Found</h2>
-    <p class="muted">A placement must be created before daily logs can be recorded or reviewed.</p>
+  <section class="card empty-state">
+    <svg viewBox="0 0 84 84" fill="none">
+      <rect x="14" y="10" width="56" height="64" rx="14" fill="var(--amber-soft)"/>
+      <path d="M26 32h32M26 44h24M26 56h16" stroke="var(--amber)" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h2>No Active Placement Yet</h2>
+    <p class="small muted">Your Daily Log Book unlocks once your internship placement is created.</p>
   </section>
 <% } else { %>
   <% if (missingDays.length > 0) { %>
     <div class="alert alert-warning" role="alert">
-      <strong>Missing-Entry Warning:</strong> <%= missingDays.length %> working day(s) have no log entry recorded up to the latest week
-      (e.g. <span class="mono"><%= missingDays.slice(-5).join(', ') %></span>). Maintain one entry per working day.
+      <strong>Missing-Entry Warning:</strong> <%= missingDays.length %> working day(s) don't have a log yet
+      (<span class="mono"><%= missingDays.slice(-4).join(', ') %></span>).
     </div>
   <% } %>
 
-  <!-- 12-Segment Week Ribbon + Calendar Heat-Strip -->
-  <section class="editorial-block">
+  <!-- Swipeable Week Calendar with Coloured Dots -->
+  <section class="card">
     <div class="editorial-block-head">
-      <h2><%= placement.student_name %> — <%= placement.org_name %></h2>
-      <span class="mono small muted"><%= logs.length %> entries · <%= logs.filter(l => l.status === 'Approved').length %> locked/signed off</span>
+      <h2><%= placement.student_name %></h2>
+      <span class="badge badge-teal"><%= logs.length %> logged · <%= logs.filter(l => l.status === 'Approved').length %> locked</span>
     </div>
-    <div class="week-ribbon">
+    <div class="small muted" style="margin-bottom:0.5rem;">Swipe days · Green = signed off · Blue = submitted · Amber = draft · Red = missed</div>
+    <div class="week-calendar-scroll" aria-label="Swipeable week calendar">
+      <%
+        const calItems = [];
+        logs.slice(0, 14).reverse().forEach(l => calItems.push({ date: l.log_date, week: l.week_no, status: l.status, id: l.id }));
+        missingDays.slice(-3).forEach(d => calItems.push({ date: d, week: '!', status: 'Missed', id: null }));
+        calItems.sort((a, b) => a.date.localeCompare(b.date));
+      %>
+      <% calItems.forEach(function(item) { %>
+        <a href="<%= item.id ? '#log-' + item.id : '/logs/new' %>" class="cal-day <%= item.status %>" title="<%= item.date %> — <%= item.status %>">
+          <span class="cal-wk">W<%= item.week %></span>
+          <span class="cal-num"><%= item.date.slice(-2) %></span>
+          <span class="cal-dot"></span>
+        </a>
+      <% }); %>
+    </div>
+
+    <div class="week-ribbon" style="margin-top:0.85rem;">
       <% weekRibbon.forEach(function(w) { %>
         <div class="week-seg <%= w.state %>">
           <span class="wk-num">W<%= w.week %></span>
-          <span class="wk-meta"><%= w.entries %>d · <%= w.hours %>h</span>
+          <span class="wk-meta"><%= w.entries %>d</span>
         </div>
       <% }); %>
     </div>
-    <div class="heat-strip" aria-label="Calendar log completion heat-strip">
-      <% logs.slice().reverse().forEach(function(l) { %>
-        <span class="heat-cell <%= l.status %>" title="<%= l.log_date %> (Week <%= l.week_no %>): <%= l.status %>"><%= l.log_date.slice(-2) %></span>
-      <% }); %>
+  </section>
+
+  <!-- Daily Entries List -->
+  <section class="card">
+    <div class="editorial-block-head">
+      <h2>Daily Entries</h2>
     </div>
+    <% if (logs.length === 0) { %>
+      <div class="empty-state">
+        <svg viewBox="0 0 84 84" fill="none">
+          <rect x="14" y="10" width="56" height="64" rx="14" fill="var(--teal-soft)"/>
+          <path d="M28 32h28M28 44h20M28 56h14" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <h3>No entries yet</h3>
+        <p class="small muted">Tap the red + button to record your first working day.</p>
+      </div>
+    <% } else { %>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <% logs.forEach(function(l) { %>
+          <article id="log-<%= l.id %>" style="padding:1rem;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+              <div>
+                <strong class="mono"><%= l.log_date %></strong>
+                <span class="small muted"> · Week <%= l.week_no %> · <%= l.hours_worked %> hrs</span>
+              </div>
+              <span class="badge badge-<%= l.status %>"><%= l.status === 'Approved' ? 'Signed Off (Locked)' : l.status %></span>
+            </div>
+            <p class="small" style="margin-bottom:0.35rem;"><strong>Tasks:</strong> <%= l.tasks_performed %></p>
+            <% if (l.lessons_learned) { %><p class="small muted" style="margin-bottom:0.25rem;"><strong>Lessons:</strong> <%= l.lessons_learned %></p><% } %>
+            <% if (l.skills_gained) { %><p class="small muted" style="margin-bottom:0.25rem;"><strong>Skills:</strong> <%= l.skills_gained %></p><% } %>
+            <% if (l.supervisor_comment) { %>
+              <div class="small" style="margin-top:0.45rem;padding:0.5rem 0.75rem;border-radius:10px;background:var(--green-soft);color:var(--green-text);">
+                <strong>Supervisor:</strong> <%= l.supervisor_comment %>
+              </div>
+            <% } %>
+
+            <div style="margin-top:0.65rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <% if (currentUser.role === 'student') { %>
+                <% if (l.status !== 'Approved') { %>
+                  <a href="/logs/<%= l.id %>/edit" class="btn btn-sm">Edit Entry</a>
+                <% } else { %>
+                  <span class="small muted mono">Locked after sign-off</span>
+                <% } %>
+              <% } else if (['supervisor', 'coordinator', 'admin'].includes(currentUser.role) && l.status !== 'Approved') { %>
+                <form method="post" action="/logs/<%= l.id %>/review" style="display:flex;gap:0.45rem;flex-wrap:wrap;width:100%;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="text" name="supervisor_comment" placeholder="Quick feedback (optional for approve)…" style="flex:1;min-width:170px;min-height:40px;padding:0.4rem 0.75rem;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--ink);">
+                  <button type="submit" name="decision" value="Approved" class="btn btn-sm btn-teal">✓ Approve</button>
+                  <button type="submit" name="decision" value="Rejected" class="btn btn-sm">Return</button>
+                </form>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
   </section>
 
   <!-- Automatic Weekly Summaries -->
-  <section class="editorial-block">
-    <div class="editorial-block-head">
-      <h2>Automatic Weekly Summaries (Weeks 1–12)</h2>
-      <span class="mono small muted">Auto-compiled from daily entries</span>
-    </div>
-    <% if (summaries.length === 0) { %>
-      <p class="small muted">Weekly summaries are generated automatically as soon as daily entries are saved.</p>
-    <% } else { %>
-      <div class="table-wrap">
-        <table class="ed-table">
-          <thead><tr><th>Week</th><th>Days</th><th>Hours</th><th>Compiled Weekly Summary</th></tr></thead>
-          <tbody>
-            <% summaries.forEach(function(s) { %>
-              <tr>
-                <td class="mono"><strong>Week <%= s.week_no %></strong></td>
-                <td class="mono"><%= s.days_logged %></td>
-                <td class="mono"><%= s.total_hours %></td>
-                <td class="small"><%= s.summary_text %></td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
+  <% if (summaries.length > 0) { %>
+    <section class="card">
+      <div class="editorial-block-head">
+        <h2>Weekly Summaries</h2>
+        <span class="small muted">Auto-compiled</span>
       </div>
-    <% } %>
-  </section>
-
-  <!-- Chronological Daily Entries -->
-  <section class="editorial-block">
-    <div class="editorial-block-head">
-      <h2>Daily Log Entries</h2>
-    </div>
-    <% if (logs.length === 0) { %>
-      <p class="small muted">No entries logged yet.</p>
-    <% } else { %>
-      <div class="table-wrap">
-        <table class="ed-table">
-          <thead>
-            <tr><th>Date & Week</th><th>Tasks, Skills & Reflection</th><th>Status & Sign-Off</th><th>Actions</th></tr>
-          </thead>
-          <tbody>
-            <% logs.forEach(function(l) { %>
-              <tr>
-                <td class="mono" style="white-space:nowrap;">
-                  <strong><%= l.log_date %></strong>
-                  <div class="small muted">Week <%= l.week_no %> · <%= l.hours_worked %> hrs</div>
-                </td>
-                <td class="small">
-                  <div><strong>Tasks:</strong> <%= l.tasks_performed %></div>
-                  <% if (l.lessons_learned) { %><div><strong>Lessons:</strong> <%= l.lessons_learned %></div><% } %>
-                  <% if (l.skills_gained) { %><div><strong>Skills:</strong> <%= l.skills_gained %></div><% } %>
-                  <% if (l.challenges) { %><div><strong>Challenges:</strong> <%= l.challenges %></div><% } %>
-                  <% if (l.meeting_notes) { %><div><strong>Meetings:</strong> <%= l.meeting_notes %></div><% } %>
-                </td>
-                <td>
-                  <span class="badge badge-<%= l.status %>"><%= l.status %></span>
-                  <% if (l.status === 'Approved') { %>
-                    <div class="mono small muted" style="margin-top:0.25rem;">LOCKED · Signed by <%= l.signed_by_name || 'Supervisor' %></div>
-                  <% } %>
-                  <% if (l.supervisor_comment) { %>
-                    <div class="small muted" style="margin-top:0.25rem;">“<%= l.supervisor_comment %>”</div>
-                  <% } %>
-                </td>
-                <td>
-                  <% if (currentUser.role === 'student') { %>
-                    <% if (l.status !== 'Approved') { %>
-                      <a href="/logs/<%= l.id %>/edit" class="btn btn-sm">Edit</a>
-                    <% } else { %>
-                      <span class="mono small muted">Locked</span>
-                    <% } %>
-                  <% } else if (['supervisor', 'coordinator', 'admin'].includes(currentUser.role) && l.status !== 'Approved') { %>
-                    <form method="post" action="/logs/<%= l.id %>/review" style="display:flex;flex-direction:column;gap:0.3rem;min-width:190px;">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <input type="text" name="supervisor_comment" placeholder="Supervisor comment…" style="padding:0.3rem;font-size:0.8rem;">
-                      <div style="display:flex;gap:0.3rem;">
-                        <button type="submit" name="decision" value="Approved" class="btn btn-sm btn-ink" style="flex:1;">Sign Off</button>
-                        <button type="submit" name="decision" value="Rejected" class="btn btn-sm" style="flex:1;">Return</button>
-                      </div>
-                    </form>
-                  <% } else { %>
-                    <span class="mono small muted">—</span>
-                  <% } %>
-                </td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
-      </div>
-    <% } %>
-  </section>
+      <ul class="check-list">
+        <% summaries.forEach(function(s) { %>
+          <li>
+            <div>
+              <strong>Week <%= s.week_no %></strong> <span class="mono small muted">· <%= s.days_logged %> days · <%= s.total_hours %> hrs</span>
+              <div class="small muted"><%= s.summary_text %></div>
+            </div>
+          </li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
 <% } %>
 
 <%- include('../partials/shell-end') %>

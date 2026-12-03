@@ -1,70 +1,210 @@
 <%- include('./head') %>
 <div class="app-shell">
+  <!-- Desktop Slim Icon Rail (expands smoothly on hover) -->
   <aside class="sidebar" aria-label="Main navigation">
-    <!-- University logo on white panel so it stays crisp and readable in light and dark modes -->
-    <div class="brand-uni-panel">
-      <img src="/img/logo.png" alt="Limkokwing University of Creative Technology, Sierra Leone">
-    </div>
-    <div class="brand-leap-row">
-      <div class="brand-leap-badge">
-        <img src="/img/leap-logo-clean.png" alt="LEAP">
-      </div>
-      <div class="brand-prog-name">Digital LEAP Internship Management System</div>
+    <div class="rail-brand">
+      <span class="logo-chip leap"><img src="/img/leap-logo-clean.png" alt="LEAP"></span>
+      <span class="rail-label" style="font-weight:700;font-size:0.9rem;line-height:1.2;">Digital LEAP</span>
     </div>
 
-    <div class="nav-section-label">Workspace</div>
     <ul class="nav-list">
-      <li><a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a></li>
+      <li>
+        <a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+          <span class="rail-label">Home</span>
+        </a>
+      </li>
+
       <% if (currentUser.role === 'student') { %>
-        <li><a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">My Placement</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">Daily Log Book</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">Forms (A2–E)</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports">Final Report</a></li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span class="rail-label">Daily Log</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span class="rail-label">Placement</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+            <span class="rail-label">Forms A2–E</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span class="rail-label">Final Report</span>
+          </a>
+        </li>
       <% } else if (currentUser.role === 'coordinator') { %>
-        <li><a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">Applications & Placements</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">Forms & Evaluations</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">Reports & Exports</a></li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span class="rail-label">Placements</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span class="rail-label">Analytics</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span class="rail-label">Forms</span>
+          </a>
+        </li>
       <% } else if (currentUser.role === 'mentor') { %>
-        <li><a class="nav-link <%= currentPath.startsWith('/supervision') ? 'active' : '' %>" href="/supervision">Supervision & Visits</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">Intern Log Books</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/assessments') ? 'active' : '' %>" href="/assessments">Form E Grading</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports">Submitted Reports</a></li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/supervision') ? 'active' : '' %>" href="/supervision">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="rail-label">Visits</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8"/></svg>
+            <span class="rail-label">Log Books</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/assessments') ? 'active' : '' %>" href="/assessments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="rail-label">Form E Grading</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span class="rail-label">Reports</span>
+          </a>
+        </li>
       <% } else if (currentUser.role === 'supervisor') { %>
-        <li><a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">Sign Off Daily Logs</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/evaluations') ? 'active' : '' %>" href="/evaluations">Evaluations (D1 / D2)</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">Placement Forms</a></li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/logs') ? 'active' : '' %>" href="/logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+            <span class="rail-label">Sign-Off Logs</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/evaluations') ? 'active' : '' %>" href="/evaluations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>
+            <span class="rail-label">Evaluations</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/forms') ? 'active' : '' %>" href="/forms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span class="rail-label">Forms</span>
+          </a>
+        </li>
       <% } else if (currentUser.role === 'admin') { %>
-        <li><a class="nav-link <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">Management Analytics</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">All Placements</a></li>
-        <li><a class="nav-link <%= currentPath.startsWith('/audit') ? 'active' : '' %>" href="/audit">Audit Log</a></li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/management') ? 'active' : '' %>" href="/management">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span class="rail-label">Analytics</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/placements') ? 'active' : '' %>" href="/placements">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span class="rail-label">Placements</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/audit') ? 'active' : '' %>" href="/audit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="rail-label">Audit Log</span>
+          </a>
+        </li>
       <% } %>
+      <% if (currentUser.role === 'admin' || currentUser.role === 'coordinator') { %>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/admin/users') ? 'active' : '' %>" href="/admin/users">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span class="rail-label">Users & Orgs</span>
+          </a>
+        </li>
+      <% } %>
+      <% if (currentUser.role === 'admin') { %>
+        <li>
+          <a class="nav-link <%= currentPath.startsWith('/admin/settings') ? 'active' : '' %>" href="/admin/settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="rail-label">Settings</span>
+          </a>
+        </li>
+      <% } %>
+      <li>
+        <a class="nav-link <%= currentPath.startsWith('/messages') ? 'active' : '' %>" href="/messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="rail-label">Messages</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link <%= currentPath === '/people' ? 'active' : '' %>" href="/people">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="rail-label">People</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link <%= currentPath.startsWith('/profile') ? 'active' : '' %>" href="/profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="rail-label">My Profile</span>
+        </a>
+      </li>
     </ul>
 
     <div class="sidebar-footer">
-      <div class="user-pill">
-        <div class="name"><%= currentUser.full_name %></div>
-        <div class="role"><%= roleLabels[currentUser.role] || currentUser.role %></div>
-      </div>
-      <div class="sidebar-actions">
-        <button type="button" class="btn-sidebar" data-theme-toggle>Dark mode</button>
-        <form method="post" action="/logout" style="flex:1;display:flex;">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button type="submit" class="btn-sidebar" style="width:100%;">Sign out</button>
-        </form>
-      </div>
+      <button type="button" class="nav-link" data-theme-toggle style="border:none;background:transparent;width:100%;cursor:pointer;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>
+        <span class="rail-label">Dark mode</span>
+      </button>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="nav-link" style="border:none;background:transparent;width:100%;cursor:pointer;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="rail-label">Sign out</span>
+        </button>
+      </form>
     </div>
   </aside>
 
   <div class="main-col">
+    <!-- Friendly Top Bar with Both Logos Kept Clean & Crisp -->
     <header class="topbar">
-      <div style="display:flex;align-items:center;gap:0.75rem;">
-        <button type="button" class="mobile-menu-btn" data-menu-toggle>MENU</button>
-        <span class="mono muted">COMP 217 · <%= projectSlug %></span>
+      <a href="/dashboard" class="topbar-brand">
+        <span class="logo-chip"><img src="/img/logo.png" alt="Limkokwing University of Creative Technology, Sierra Leone"></span>
+        <span class="logo-chip leap"><img src="/img/leap-logo-clean.png" alt="LEAP"></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="/notifications" class="icon-btn notif-bell" title="Notifications" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <% if (unreadNotifications > 0) { %>
+            <span class="notif-badge"><%= unreadNotifications > 99 ? '99+' : unreadNotifications %></span>
+          <% } %>
+        </a>
+        <a href="/profile" class="topbar-avatar" title="My Profile (<%= currentUser.full_name %>)" aria-label="My Profile">
+          <% if (currentUser.avatar_path) { %>
+            <img src="/profile/avatar/<%= currentUser.id %>?v=<%= encodeURIComponent(currentUser.avatar_path) %>" alt="<%= currentUser.full_name %>">
+          <% } else { %>
+            <span><%= currentUser.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map(function(w){ return w[0]; }).join('').toUpperCase() %></span>
+          <% } %>
+        </a>
+        <button type="button" class="icon-btn" data-theme-toggle>Dark mode</button>
+        <button type="button" class="icon-btn" data-open-more aria-label="Open menu">More</button>
       </div>
-      <span class="mono muted">Limkokwing University · Sierra Leone</span>
     </header>
+
+    <div id="ptr-banner" class="ptr-banner">Release to refresh…</div>
 
     <main class="page-body">
       <% if (flash) { %>
-        <div class="alert alert-<%= flash.type %>" role="status"><%= flash.message %></div>
+        <div class="alert alert-<%= flash.type %>" role="status" data-celebrate="<%= flash.type === 'success' && (flash.message.includes('submitted') || flash.message.includes('signed off')) ? 'true' : 'false' %>">
+          <%= flash.message %>
+        </div>
       <% } %>

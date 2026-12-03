@@ -2,7 +2,7 @@
 <div class="auth-page">
   <div class="topbar">
     <span class="mono muted"><%= projectSlug %></span>
-    <button type="button" class="btn btn-sm" data-theme-toggle>Dark mode</button>
+    <button type="button" class="icon-btn" data-theme-toggle>Dark mode</button>
   </div>
 
   <main class="auth-main">
@@ -14,38 +14,51 @@
         <div class="auth-logo-leap">
           <img src="/img/leap-logo-clean.png" alt="LEAP Logo">
         </div>
-        <div class="eyebrow" style="margin-top:0.25rem;">COMP 217 System Analysis and Design · Final Project</div>
-        <h1 id="login-heading" style="font-size:1.3rem;margin-bottom:0.15rem;"><%= officialTitle %></h1>
-        <p class="small muted" style="margin:0;">Limkokwing University of Creative Technology, Sierra Leone</p>
+        <h1 id="login-heading" style="margin-top:0.35rem;margin-bottom:0.15rem;">Welcome back</h1>
+        <p class="small muted" style="margin:0;max-width:340px;"><%= officialTitle %></p>
       </div>
 
       <% if (error) { %>
-        <div class="alert alert-error" role="alert"><%= error %></div>
+        <div class="alert alert-error" role="alert">
+          <strong>Couldn't sign you in:</strong> <%= error %>
+        </div>
       <% } %>
 
       <form method="post" action="/login" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <div class="form-field">
+
+        <div class="float-field">
+          <input id="email" name="email" type="email" value="<%= email %>" required autocomplete="username" placeholder=" ">
           <label for="email">Institutional Email</label>
-          <input id="email" name="email" type="email" value="<%= email %>" required autocomplete="username" placeholder="name@limkokwing.edu.sl">
         </div>
-        <div class="form-field">
+
+        <div class="float-field">
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder=" " style="padding-right:4.5rem;">
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+          <button type="button" class="pw-toggle" data-pw-toggle="password">Show</button>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">Sign In to Digital LEAP</button>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.15rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--ink-secondary);cursor:pointer;">
+            <input type="checkbox" name="remember" value="1" style="width:18px;height:18px;accent-color:var(--red);">
+            Remember me
+          </label>
+          <span class="small muted">Offline-ready</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
       </form>
 
-      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-        <span class="small muted">New Semester 8 student?</span>
-        <a href="/register" class="btn btn-sm">Register & Check Eligibility</a>
+      <div style="margin-top:1.35rem;padding-top:1rem;border-top:1px solid var(--border);text-align:center;">
+        <p class="small muted" style="margin-bottom:0.65rem;">New Semester 8 student?</p>
+        <a href="/register" class="btn" style="width:100%;">Register & Check Eligibility</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <span><strong><%= appName %></strong> · Limkokwing University of Creative Technology, Sierra Leone</span>
-    <span>Designed and developed by Leslie M. Macauley</span>
+    <span>Designed by BSEM 2102-Group B Semester 5</span>
   </footer>
 </div>
 </body>

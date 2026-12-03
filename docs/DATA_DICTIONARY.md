@@ -59,7 +59,7 @@
 |---|---|---|---|---|---|---|
 | `id` | INTEGER | PK | NO | AUTO | Primary key | Student record ID |
 | `user_id` | INTEGER | FK, UK | NO | — | `UNIQUE REFERENCES users(id) ON DELETE CASCADE` | 1:1 link to authentication account |
-| `student_no` | TEXT | UK | NO | — | UNIQUE | University Student ID (e.g. `LUCT/SL/2023/001`) |
+| `student_no` | TEXT | UK | NO | — | UNIQUE | University Student ID (`90500****`, e.g. `905001001`) |
 | `programme_id` | INTEGER | FK | NO | — | `REFERENCES programmes(id) ON DELETE RESTRICT` | Enrolled programme |
 | `credits_completed` | INTEGER | — | NO | `0` | `CHECK BETWEEN 0 AND 200` | Completed credits (eligibility ≥ 78) |
 | `gpa` | REAL | — | NO | `0.0` | `CHECK BETWEEN 0.0 AND 4.0` | Cumulative GPA (eligibility ≥ 2.00) |

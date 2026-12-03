@@ -1,57 +1,74 @@
 <%- include('../partials/shell-start') %>
+<%
+  const firstName = (currentUser.full_name || '').split(' ')[0];
+  const totalPendingLogs = interns.reduce((s, i) => s + Number(i.pending_logs || 0), 0);
+%>
 
 <div class="page-header">
   <div>
-    <div class="eyebrow">Host Organisation · Industry Supervisor</div>
-    <h1>Supervised Interns</h1>
+    <div class="eyebrow">Host Organisation · Supervised Interns</div>
+    <h1 data-greeting="<%= firstName %>">Welcome, <%= firstName %></h1>
+    <p class="muted small" style="margin:0;">Quickly sign off daily logs and submit Week 6 / Week 12 evaluations.</p>
   </div>
-  <a href="/logs" class="btn btn-primary">Review & Sign Off Logs</a>
+  <a href="/logs" class="btn btn-primary">Review Pending Logs</a>
 </div>
 
 <div class="stat-strip">
-  <div class="stat-cell">
+  <div class="stat-cell accent-blue">
     <div class="stat-label">Hosted Interns</div>
     <div class="stat-value"><%= interns.length %></div>
   </div>
-  <div class="stat-cell">
-    <div class="stat-label">Logs Awaiting Sign-Off</div>
-    <div class="stat-value" style="color:var(--red);"><%= interns.reduce((s, i) => s + Number(i.pending_logs || 0), 0) %></div>
+  <div class="stat-cell accent-red">
+    <div class="stat-label">Logs To Sign Off</div>
+    <div class="stat-value"><%= totalPendingLogs %></div>
   </div>
-  <div class="stat-cell">
-    <div class="stat-label">Form D1 Completed</div>
+  <div class="stat-cell accent-teal">
+    <div class="stat-label">Form D1 Done</div>
     <div class="stat-value"><%= interns.filter(i => i.d1_done > 0).length %></div>
   </div>
-  <div class="stat-cell">
-    <div class="stat-label">Form D2 Completed</div>
+  <div class="stat-cell accent-green">
+    <div class="stat-label">Form D2 Done</div>
     <div class="stat-value"><%= interns.filter(i => i.d2_done > 0).length %></div>
   </div>
 </div>
 
-<section class="editorial-block">
+<section>
   <div class="editorial-block-head">
-    <h2>Interns Under Your Supervision</h2>
+    <h2>Intern Sign-Offs & Evaluations</h2>
   </div>
   <% if (interns.length === 0) { %>
-    <p class="muted small">No interns are currently assigned to your host organisation.</p>
+    <div class="card empty-state">
+      <h3>No interns assigned yet</h3>
+      <p class="small muted">Once interns are placed at your organisation, they will appear here.</p>
+    </div>
   <% } else { %>
-    <div class="table-wrap">
-      <table class="ed-table">
-        <thead>
-          <tr><th>Intern</th><th>Department / Role</th><th>Pending Logs</th><th>Form D1 (Wk 6)</th><th>Form D2 (Wk 12)</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-          <% interns.forEach(function(i) { %>
-            <tr>
-              <td><strong><%= i.student_name %></strong><div class="mono small muted"><%= i.student_no %></div></td>
-              <td><%= i.department %><div class="small muted"><%= i.position_title %></div></td>
-              <td class="mono"><strong><%= i.pending_logs %></strong></td>
-              <td><span class="badge <%= i.d1_done > 0 ? 'badge-pass' : 'badge-pending' %>"><%= i.d1_done > 0 ? 'Submitted' : 'Pending' %></span></td>
-              <td><span class="badge <%= i.d2_done > 0 ? 'badge-pass' : 'badge-pending' %>"><%= i.d2_done > 0 ? 'Submitted' : 'Pending' %></span></td>
-              <td><span class="badge badge-<%= i.status %>"><%= i.status %></span></td>
-            </tr>
-          <% }); %>
-        </tbody>
-      </table>
+    <div class="intern-cards">
+      <% interns.forEach(function(i) {
+        const dotColor = i.pending_logs > 0 ? 'amber' : 'green';
+      %>
+        <article class="intern-card">
+          <div class="intern-card-top">
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <span class="status-dot <%= dotColor %>"></span>
+              <div>
+                <strong><%= i.student_name %></strong>
+                <div class="small muted"><%= i.position_title %> · <%= i.department %></div>
+              </div>
+            </div>
+            <span class="badge <%= i.pending_logs > 0 ? 'badge-pending' : 'badge-pass' %>">
+              <%= i.pending_logs %> pending
+            </span>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <span class="badge <%= i.d1_done > 0 ? 'badge-pass' : 'badge-pending' %>">D1: <%= i.d1_done > 0 ? 'Done' : 'Due' %></span>
+            <span class="badge <%= i.d2_done > 0 ? 'badge-pass' : 'badge-pending' %>">D2: <%= i.d2_done > 0 ? 'Done' : 'Due' %></span>
+          </div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.25rem;">
+            <a href="/logs?placement_id=<%= i.id %>" class="btn btn-sm btn-primary" style="flex:1;">Sign Off Logs</a>
+            <a href="/evaluations" class="btn btn-sm" style="flex:1;">Evaluate</a>
+          </div>
+        </article>
+      <% }); %>
     </div>
   <% } %>
 </section>

@@ -1,6 +1,6 @@
 // Daily Log Book model: working-day validation, auto week calculation,
 // missing-entry detection, and automatic weekly summary compilation.
-const { getDb } = require('../db/database');
+const { queryOne, queryAll, execute } = require('../db/database');
 const { calculateWeekNumber } = require('./assessment');
 
 function isoWeekday(iso) {
@@ -15,33 +15,32 @@ function addDays(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 
-function listLogsForPlacement(placementId) {
-  return getDb().prepare(`
+async function listLogsForPlacement(placementId) {
+  return queryAll(`
     SELECT dl.*, u.full_name AS signed_by_name
     FROM daily_logs dl
     LEFT JOIN users u ON u.id = dl.signed_by
     WHERE dl.placement_id = ?
     ORDER BY dl.log_date DESC
-  `).all(placementId);
+  `, [placementId]);
 }
 
-function getLogById(id) {
-  return getDb().prepare('SELECT * FROM daily_logs WHERE id = ?').get(id);
+async function getLogById(id) {
+  return queryOne('SELECT * FROM daily_logs WHERE id = ?', [id]);
 }
 
-function listWeeklySummaries(placementId) {
-  return getDb().prepare('SELECT * FROM weekly_summaries WHERE placement_id = ? ORDER BY week_no ASC').all(placementId);
+async function listWeeklySummaries(placementId) {
+  return queryAll('SELECT * FROM weekly_summaries WHERE placement_id = ? ORDER BY week_no ASC', [placementId]);
 }
 
 // Rebuilds the automatic weekly summary record for a given placement and week (1..12).
-function syncWeeklySummary(placementId, weekNo) {
-  const db = getDb();
-  const rows = db.prepare(`
+async function syncWeeklySummary(placementId, weekNo) {
+  const rows = await queryAll(`
     SELECT log_date, hours_worked, tasks_performed, skills_gained
     FROM daily_logs
     WHERE placement_id = ? AND week_no = ?
     ORDER BY log_date ASC
-  `).all(placementId, weekNo);
+  `, [placementId, weekNo]);
 
   const days = rows.length;
   const totalHours = Math.round(rows.reduce((s, r) => s + Number(r.hours_worked || 0), 0) * 10) / 10;
@@ -50,7 +49,7 @@ function syncWeeklySummary(placementId, weekNo) {
     ? `Week ${weekNo} (${days} working day${days === 1 ? '' : 's'}, ${totalHours} hrs): ${compiled}`
     : '';
 
-  db.prepare(`
+  await execute(`
     INSERT INTO weekly_summaries (placement_id, week_no, summary_text, total_hours, days_logged, updated_at)
     VALUES (?, ?, ?, ?, ?, datetime('now'))
     ON CONFLICT(placement_id, week_no) DO UPDATE SET
@@ -58,11 +57,9 @@ function syncWeeklySummary(placementId, weekNo) {
       total_hours = excluded.total_hours,
       days_logged = excluded.days_logged,
       updated_at = datetime('now')
-  `).run(placementId, weekNo, summaryText, totalHours, days);
+  `, [placementId, weekNo, summaryText, totalHours, days]);
 }
 
-// Finds working days (Mon-Fri) between placement start and a reference date (capped at Week 12)
-// that do not yet have a daily log entry.
 function findMissingWorkingDays(placementStart, existingDates, referenceDateIso) {
   const logged = new Set(existingDates);
   const practicalEnd = addDays(placementStart, 12 * 7 - 1);

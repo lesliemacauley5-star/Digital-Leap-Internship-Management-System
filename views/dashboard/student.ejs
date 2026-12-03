@@ -1,158 +1,183 @@
 <%- include('../partials/shell-start') %>
+<%
+  const firstName = (currentUser.full_name || '').split(' ')[0];
+  const completedWeeks = weekRibbon ? weekRibbon.filter(w => w.state === 'complete').length : 0;
+  const activeWeek = Math.min(12, Math.max(1, completedWeeks + (weekRibbon && weekRibbon.some(w => w.state === 'active') ? 1 : 0)));
+  const pct = Math.round((completedWeeks / 12) * 100);
+  const circ = 2 * Math.PI * 38;
+  const dashOffset = Math.round(circ - (circ * pct) / 100);
+  const streakCount = Math.min(logHeat.length, 5);
+  const nextMilestone = activeWeek <= 6 ? 'Form D1 (Week 6 Evaluation)' : activeWeek <= 11 ? 'Mentor Site Visit (Weeks 7–11)' : 'Form D2 & Final Report';
+  const latestFeedback = recentLogs.find(l => l.supervisor_comment);
+%>
 
 <div class="page-header">
   <div>
     <div class="eyebrow">Student Workspace · <span class="mono"><%= student ? student.student_no : '' %></span></div>
-    <h1><%= currentUser.full_name %></h1>
-    <p class="muted small" style="margin:0;"><%= student ? student.programme_name + ' — ' + student.faculty_name : '' %></p>
+    <h1 data-greeting="<%= firstName %>">Welcome, <%= firstName %></h1>
+    <p class="muted small" style="margin:0;">
+      <%= placement ? `Week ${activeWeek} of 12 · ${placement.org_name}` : (student ? student.programme_name : '') %>
+    </p>
   </div>
-  <div>
-    <% if (eligibility) { %>
-      <span class="badge badge-<%= eligibility.status %>">Eligibility: <%= eligibility.status %></span>
-    <% } %>
-  </div>
+  <% if (eligibility) { %>
+    <span class="badge badge-<%= eligibility.status %>"><%= eligibility.status %></span>
+  <% } %>
 </div>
 
-<!-- Automatic Eligibility Check Panel -->
-<% if (eligibility) { %>
-<section class="editorial-block">
-  <div class="editorial-block-head">
-    <h2>Automatic Eligibility Verification</h2>
-    <span class="mono muted">Rules: ≥ 78 Credits · GPA ≥ 2.00 · No Probation</span>
-  </div>
-  <ul class="check-list">
-    <% eligibility.checks.forEach(function(c) { %>
-      <li>
-        <div>
-          <strong><%= c.label %></strong>
-          <div class="small muted"><%= c.detail %></div>
-        </div>
-        <span class="badge <%= c.passed ? 'badge-pass' : 'badge-fail' %>"><%= c.passed ? 'PASS' : 'FAIL' %></span>
-      </li>
-    <% }); %>
-  </ul>
-  <% if (!eligibility.eligible) { %>
-    <div class="alert alert-error" style="margin-top:1rem;margin-bottom:0;">
-      <strong>Placement application locked:</strong> <%= eligibility.reasons.join(' ') %>
-    </div>
-  <% } %>
-</section>
-<% } %>
-
 <% if (placement) { %>
-  <div class="stat-strip">
-    <div class="stat-cell">
-      <div class="stat-label">Placement Track</div>
-      <div class="stat-value" style="font-size:1.35rem;"><%= placement.track %></div>
-      <div class="small muted"><%= placement.org_name %></div>
+  <!-- Hero: Progress Ring + Today's Main Action Card -->
+  <section class="student-hero">
+    <div class="ring-card">
+      <div class="progress-ring-wrap" aria-label="Week <%= activeWeek %> of 12">
+        <svg viewBox="0 0 96 96">
+          <circle class="ring-track" cx="48" cy="48" r="38"/>
+          <circle class="ring-fill" cx="48" cy="48" r="38" stroke-dasharray="<%= circ.toFixed(1) %>" stroke-dashoffset="<%= dashOffset %>"/>
+        </svg>
+        <div class="ring-center">
+          <strong>W<%= activeWeek %></strong>
+          <span>of 12</span>
+        </div>
+      </div>
+      <div>
+        <div class="streak-pill">🔥 <%= streakCount %> day<%= streakCount === 1 ? '' : 's' %> logged</div>
+        <h2 style="margin-top:0.5rem;">Week <%= activeWeek %> of 12</h2>
+        <p class="small muted" style="margin:0;">
+          <%= logHeat.filter(l => l.status === 'Approved').length %> signed off · <%= formsCount %>/4 forms done
+        </p>
+      </div>
     </div>
-    <div class="stat-cell">
-      <div class="stat-label">Status</div>
-      <div class="stat-value" style="font-size:1.35rem;"><span class="badge badge-<%= placement.status %>"><%= placement.status %></span></div>
-      <div class="small mono muted"><%= placement.start_date %> → <%= placement.end_date %></div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-label">Daily Logs Recorded</div>
-      <div class="stat-value"><%= logHeat.length %></div>
-      <div class="small muted"><%= logHeat.filter(l => l.status === 'Approved').length %> signed off</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-label">Forms Submitted</div>
-      <div class="stat-value"><%= formsCount %> / 4</div>
-      <div class="small muted">Forms A2, A3, B, C</div>
-    </div>
-  </div>
 
-  <!-- 12-Segment Week Ribbon Progress Bar -->
-  <section class="editorial-block">
+    <div class="today-card">
+      <div>
+        <div class="milestone-pill">Next: <%= nextMilestone %></div>
+        <h2 style="margin-top:0.6rem;">Write today's log</h2>
+        <p class="small muted" style="margin:0;">
+          <%= streakCount >= 3 ? `Great job — ${streakCount} days in a row! Keep your streak going.` : 'Record today’s tasks and lessons in under 2 minutes.' %>
+        </p>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="/logs/new" class="btn btn-primary" style="flex:1;">Write Today's Log</a>
+        <a href="/logs" class="btn">View All</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12-Segment Week Ribbon -->
+  <section class="card">
     <div class="editorial-block-head">
-      <h2>12-Week Practical Internship Ribbon</h2>
-      <span class="mono small muted">Black = Week complete (3+ signed logs) · Red border = In progress</span>
+      <h2>12-Week Progress</h2>
+      <span class="badge badge-teal"><%= completedWeeks %>/12 weeks complete</span>
     </div>
     <div class="week-ribbon" aria-label="12-week internship progress">
       <% weekRibbon.forEach(function(w) { %>
         <div class="week-seg <%= w.state %>" title="Week <%= w.week %>: <%= w.entries %> entries, <%= w.hours %> hrs">
           <span class="wk-num">W<%= w.week %></span>
-          <span class="wk-meta"><%= w.entries %>d · <%= w.hours %>h</span>
+          <span class="wk-meta"><%= w.entries %>d</span>
         </div>
       <% }); %>
-    </div>
-
-    <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--line);">
-      <div class="eyebrow">Log Completion Heat-Strip (<%= logHeat.length %> recorded working days)</div>
-      <div class="heat-strip">
-        <% if (logHeat.length === 0) { %>
-          <span class="small muted">No daily log entries recorded yet.</span>
-        <% } else { %>
-          <% logHeat.forEach(function(l) { %>
-            <span class="heat-cell <%= l.status %>" title="<%= l.log_date %> (Week <%= l.week_no %>) — <%= l.status %>, <%= l.hours_worked %> hrs">
-              W<%= l.week_no %>
-            </span>
-          <% }); %>
-        <% } %>
-      </div>
     </div>
   </section>
 
   <div class="split-2">
-    <section class="editorial-block">
+    <!-- Recent Daily Logs -->
+    <section class="card">
       <div class="editorial-block-head">
-        <h2>Recent Daily Log Entries</h2>
-        <a href="/logs" class="btn btn-sm btn-primary">Open Log Book</a>
+        <h2>Recent Logs</h2>
+        <a href="/logs" class="btn btn-sm">Open Log Book</a>
       </div>
       <% if (recentLogs.length === 0) { %>
-        <p class="muted small">You have not logged any working days yet. Start your daily log book once your placement begins.</p>
-      <% } else { %>
-        <div class="table-wrap">
-          <table class="ed-table">
-            <thead>
-              <tr><th>Date</th><th>Wk</th><th>Hours</th><th>Tasks</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-              <% recentLogs.forEach(function(l) { %>
-                <tr>
-                  <td class="mono"><%= l.log_date %></td>
-                  <td class="mono">W<%= l.week_no %></td>
-                  <td class="mono"><%= l.hours_worked %></td>
-                  <td class="small"><%= l.tasks_performed.slice(0, 75) %><%= l.tasks_performed.length > 75 ? '…' : '' %></td>
-                  <td><span class="badge badge-<%= l.status %>"><%= l.status %></span></td>
-                </tr>
-              <% }); %>
-            </tbody>
-          </table>
+        <div class="empty-state">
+          <svg viewBox="0 0 84 84" fill="none">
+            <rect x="14" y="10" width="56" height="64" rx="12" fill="var(--teal-soft)"/>
+            <path d="M26 30h32M26 42h26M26 54h18" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <h3>No logs yet</h3>
+          <p class="small muted">Start your internship diary with your first working day.</p>
+          <a href="/logs/new" class="btn btn-primary btn-sm">Write First Log</a>
         </div>
+      <% } else { %>
+        <ul class="check-list">
+          <% recentLogs.slice(0, 5).forEach(function(l) { %>
+            <li>
+              <div style="min-width:0;">
+                <div style="font-weight:600;" class="small">
+                  <span class="mono"><%= l.log_date %></span> · W<%= l.week_no %>
+                </div>
+                <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  <%= l.tasks_performed %>
+                </div>
+              </div>
+              <span class="badge badge-<%= l.status %>"><%= l.status %></span>
+            </li>
+          <% }); %>
+        </ul>
       <% } %>
     </section>
 
-    <section class="editorial-block">
+    <!-- Supervisor Feedback & Eligibility -->
+    <section class="card">
       <div class="editorial-block-head">
-        <h2>Supervision & Assessment</h2>
+        <h2>Supervisor & Standing</h2>
       </div>
-      <p class="small"><strong>Academic Mentor:</strong> <%= placement.mentor_name || 'Pending assignment' %></p>
-      <p class="small"><strong>Host Supervisor:</strong> <%= placement.supervisor_name || 'Pending' %> (<%= placement.supervisor_position || placement.department %>)</p>
-      <p class="small"><strong>Department:</strong> <%= placement.department %> — <%= placement.position_title %></p>
-
+      <% if (latestFeedback) { %>
+        <div class="alert alert-success" style="margin-bottom:0.9rem;">
+          <div class="small" style="font-weight:700;">Latest Supervisor Feedback</div>
+          <div class="small">“<%= latestFeedback.supervisor_comment %>”</div>
+        </div>
+      <% } %>
+      <p class="small"><strong>Mentor:</strong> <%= placement.mentor_name || 'Pending assignment' %></p>
+      <p class="small"><strong>Host Supervisor:</strong> <%= placement.supervisor_name || 'Pending' %></p>
       <% if (assessment) { %>
-        <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--line);">
-          <div class="eyebrow">Form E Assessment Result</div>
-          <p class="mono">Module 1 (Practical): <strong><%= assessment.m1_total_pct != null ? assessment.m1_total_pct + '%' : 'Pending' %></strong></p>
-          <p class="mono">Module 2 (Report): <strong><%= assessment.m2_total_pct != null ? assessment.m2_total_pct + '%' : 'Pending' %></strong></p>
+        <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="small muted">Form E Result</div>
+            <div class="mono"><strong>M1: <%= assessment.m1_total_pct ?? '—' %>% · M2: <%= assessment.m2_total_pct ?? '—' %>%</strong></div>
+          </div>
           <span class="badge badge-<%= assessment.overall_outcome === 'Pass' ? 'pass' : (assessment.overall_outcome === 'Fail' ? 'fail' : 'pending') %>">
-            Outcome: <%= assessment.overall_outcome %>
+            <%= assessment.overall_outcome %>
           </span>
         </div>
       <% } %>
     </section>
   </div>
 <% } else { %>
-  <section class="editorial-block">
-    <h2>No Internship Placement Yet</h2>
-    <% if (eligibility && eligibility.eligible) { %>
-      <p class="muted">You meet all LEAP eligibility criteria. Submit your External or In-house internship placement application to begin.</p>
-      <a href="/placements" class="btn btn-primary">Apply for Internship Placement</a>
-    <% } else { %>
-      <p class="muted">Please consult the LEAP Coordinator regarding your academic credits, GPA, or probation standing before applying.</p>
-    <% } %>
+  <!-- Empty State when no placement yet -->
+  <section class="card">
+    <div class="empty-state">
+      <svg viewBox="0 0 84 84" fill="none">
+        <rect x="12" y="22" width="60" height="44" rx="12" fill="var(--blue-soft)"/>
+        <path d="M30 22v-4a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v4" stroke="var(--blue)" stroke-width="4"/>
+        <circle cx="42" cy="44" r="8" fill="var(--blue)"/>
+      </svg>
+      <h2>No Placement Yet</h2>
+      <% if (eligibility && eligibility.eligible) { %>
+        <p class="muted small" style="max-width:380px;">You meet all LEAP eligibility rules! Apply now for an External or In-house placement.</p>
+        <a href="/placements" class="btn btn-primary">Apply for Placement</a>
+      <% } else { %>
+        <p class="muted small" style="max-width:380px;"><%= eligibility ? eligibility.reasons.join(' ') : 'Check your academic standing with the LEAP Office.' %></p>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+
+<!-- Compact Eligibility Check Summary -->
+<% if (eligibility) { %>
+  <section class="card">
+    <div class="editorial-block-head">
+      <h2>Eligibility Checklist</h2>
+      <span class="badge badge-<%= eligibility.status %>"><%= eligibility.status %></span>
+    </div>
+    <ul class="check-list">
+      <% eligibility.checks.forEach(function(c) { %>
+        <li>
+          <div>
+            <strong class="small"><%= c.label %></strong>
+            <div class="small muted"><%= c.detail %></div>
+          </div>
+          <span class="badge <%= c.passed ? 'badge-pass' : 'badge-fail' %>"><%= c.passed ? 'PASS' : 'FAIL' %></span>
+        </li>
+      <% }); %>
+    </ul>
   </section>
 <% } %>
 

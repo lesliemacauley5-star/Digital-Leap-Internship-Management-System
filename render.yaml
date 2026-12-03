@@ -1,0 +1,41 @@
+# Render Infrastructure-as-Code Blueprint
+# Push this repo to GitHub, then go to Render -> New -> Blueprint and select your repo.
+services:
+  - type: web
+    name: digital-leap-ims
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: PG_SSL
+        value: "true"
+      - key: AUTO_SEED
+        value: "true"
+      - key: UPLOAD_DIR
+        value: /opt/render/project/src/uploads
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: digital-leap-db
+          property: connectionString
+    # Optional: Render Persistent Disk for uploaded profile photos & final reports
+    # (Requires a paid Web Service plan; remove this disk block if deploying on Render's free tier)
+    # disk:
+    #   name: leap-uploads
+    #   mountPath: /opt/render/project/src/uploads
+    #   sizeGB: 1
+
+databases:
+  - name: digital-leap-db
+    databaseName: digital_leap
+    user: digital_leap_user
+    plan: free

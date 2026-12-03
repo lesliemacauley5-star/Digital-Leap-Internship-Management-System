@@ -2,73 +2,121 @@
 
 <div class="page-header">
   <div>
-    <div class="eyebrow">Daily Log Book · One Entry Per Working Day</div>
-    <h1><%= entry && entry.id ? 'Edit Daily Log Entry' : 'New Daily Log Entry' %></h1>
+    <div class="eyebrow">Daily Log Book · Step-by-Step</div>
+    <h1><%= entry && entry.id ? 'Edit Daily Log' : 'Write Today\'s Log' %></h1>
   </div>
-  <a href="/logs" class="btn btn-sm">← Back to Log Book</a>
+  <a href="/logs" class="btn btn-sm">← Back</a>
 </div>
 
 <% if (error) { %>
   <div class="alert alert-error" role="alert"><%= error %></div>
 <% } %>
 
-<section class="editorial-block">
-  <form method="post" action="<%= entry && entry.id ? '/logs/' + entry.id + '/edit' : '/logs' %>">
+<section class="card">
+  <form id="log-wizard" data-draft-key="<%= entry && entry.id ? '' : 'leap-log-draft-' + placement.id %>" method="post" action="<%= entry && entry.id ? '/logs/' + entry.id + '/edit' : '/logs' %>">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <div class="form-grid">
-      <div class="form-field">
-        <label for="log_date">Working Date (Week 1–12 auto-calculated from <%= placement.start_date %>)</label>
-        <input id="log_date" name="log_date" type="date" required value="<%= entry ? entry.log_date : placement.start_date %>">
-      </div>
-      <div class="form-field">
-        <label for="hours_worked">Hours Worked (0.5 – 16)</label>
-        <input id="hours_worked" name="hours_worked" type="number" step="0.5" min="0.5" max="16" required value="<%= entry ? entry.hours_worked : '8' %>">
-      </div>
-      <div class="form-field full">
-        <label for="tasks_performed">Tasks Performed *</label>
-        <textarea id="tasks_performed" name="tasks_performed" rows="3" required placeholder="Specific duties and work completed today…"><%= entry ? entry.tasks_performed || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="lessons_learned">Lessons Learned</label>
-        <textarea id="lessons_learned" name="lessons_learned" rows="2"><%= entry ? entry.lessons_learned || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="skills_gained">Technical & Professional Skills Gained</label>
-        <textarea id="skills_gained" name="skills_gained" rows="2"><%= entry ? entry.skills_gained || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="progress_notes">Development / Progress of Job</label>
-        <textarea id="progress_notes" name="progress_notes" rows="2"><%= entry ? entry.progress_notes || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="challenges">Challenges Experienced</label>
-        <textarea id="challenges" name="challenges" rows="2"><%= entry ? entry.challenges || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="own_performance">Own Performance Self-Review</label>
-        <textarea id="own_performance" name="own_performance" rows="2"><%= entry ? entry.own_performance || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="strengths">Strengths Used</label>
-        <textarea id="strengths" name="strengths" rows="2"><%= entry ? entry.strengths || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="weaknesses">Weaknesses Identified</label>
-        <textarea id="weaknesses" name="weaknesses" rows="2"><%= entry ? entry.weaknesses || '' : '' %></textarea>
-      </div>
-      <div class="form-field">
-        <label for="improvements">How to Perform Better / Improvements</label>
-        <textarea id="improvements" name="improvements" rows="2"><%= entry ? entry.improvements || '' : '' %></textarea>
-      </div>
-      <div class="form-field full">
-        <label for="meeting_notes">Meeting Notes (Mentor / Industry Supervisor discussions & instructions)</label>
-        <textarea id="meeting_notes" name="meeting_notes" rows="2"><%= entry ? entry.meeting_notes || '' : '' %></textarea>
+
+    <!-- Step Progress Bar -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span id="wizard-step-label" class="small" style="font-weight:700;color:var(--teal-text);">Step 1 of 4</span>
+      <span class="small muted">Drafts save automatically</span>
+    </div>
+    <div class="wizard-bar" aria-hidden="true">
+      <div class="wizard-step-pill current"></div>
+      <div class="wizard-step-pill"></div>
+      <div class="wizard-step-pill"></div>
+      <div class="wizard-step-pill"></div>
+    </div>
+
+    <!-- Step 1: Date, Hours & Tasks -->
+    <div class="wizard-pane active">
+      <h2 style="margin-bottom:0.85rem;">1. What did you work on?</h2>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="log_date">Working Date (Week 1–12)</label>
+          <input id="log_date" name="log_date" type="date" required value="<%= entry ? entry.log_date : placement.start_date %>">
+        </div>
+        <div class="form-field">
+          <label for="hours_worked">Hours Worked</label>
+          <input id="hours_worked" name="hours_worked" type="number" step="0.5" min="0.5" max="16" required value="<%= entry ? entry.hours_worked : '8' %>">
+        </div>
+        <div class="form-field full">
+          <label for="tasks_performed">Tasks Performed *</label>
+          <textarea id="tasks_performed" name="tasks_performed" rows="4" required placeholder="Describe the main work you completed today…"><%= entry ? entry.tasks_performed || '' : '' %></textarea>
+        </div>
       </div>
     </div>
 
-    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;">
-      <button type="submit" name="submit_action" value="draft" class="btn">Save as Draft</button>
-      <button type="submit" name="submit_action" value="submit" class="btn btn-primary">Submit for Supervisor Sign-Off</button>
+    <!-- Step 2: Lessons & Skills -->
+    <div class="wizard-pane">
+      <h2 style="margin-bottom:0.85rem;">2. What did you learn?</h2>
+      <div class="form-field">
+        <label for="lessons_learned">Lessons Learned</label>
+        <textarea id="lessons_learned" name="lessons_learned" rows="3" placeholder="Key takeaways from today's tasks…"><%= entry ? entry.lessons_learned || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="skills_gained">Technical & Professional Skills Gained</label>
+        <textarea id="skills_gained" name="skills_gained" rows="2" placeholder="Tools, frameworks, or workplace skills practiced…"><%= entry ? entry.skills_gained || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="progress_notes">Development / Job Progress</label>
+        <textarea id="progress_notes" name="progress_notes" rows="2"><%= entry ? entry.progress_notes || '' : '' %></textarea>
+      </div>
+    </div>
+
+    <!-- Step 3: Challenges & Meetings -->
+    <div class="wizard-pane">
+      <h2 style="margin-bottom:0.85rem;">3. Any challenges or meetings?</h2>
+      <div class="form-field">
+        <label for="challenges">Challenges Experienced</label>
+        <textarea id="challenges" name="challenges" rows="3" placeholder="Anything that slowed you down and how you handled it…"><%= entry ? entry.challenges || '' : '' %></textarea>
+      </div>
+      <div class="form-field">
+        <label for="meeting_notes">Meeting Notes (Mentor / Host Supervisor)</label>
+        <textarea id="meeting_notes" name="meeting_notes" rows="3" placeholder="Any feedback, instructions, or decisions from meetings…"><%= entry ? entry.meeting_notes || '' : '' %></textarea>
+      </div>
+    </div>
+
+    <!-- Step 4: Reflection & Mood Emoji -->
+    <div class="wizard-pane">
+      <h2 style="margin-bottom:0.85rem;">4. How did today feel?</h2>
+      <div class="form-field">
+        <label>Pick today's mood</label>
+        <div class="mood-row">
+          <button type="button" class="mood-btn" data-mood="[Mood: Great]">😊 Great</button>
+          <button type="button" class="mood-btn" data-mood="[Mood: Productive]">🚀 Productive</button>
+          <button type="button" class="mood-btn" data-mood="[Mood: Learning]">💡 Learning</button>
+          <button type="button" class="mood-btn" data-mood="[Mood: Tough day]">😅 Tough day</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="own_performance">Own Performance Self-Review</label>
+          <textarea id="own_performance" name="own_performance" rows="2"><%= entry ? entry.own_performance || '' : '' %></textarea>
+        </div>
+        <div class="form-field">
+          <label for="strengths">Strengths Used</label>
+          <textarea id="strengths" name="strengths" rows="2"><%= entry ? entry.strengths || '' : '' %></textarea>
+        </div>
+        <div class="form-field">
+          <label for="weaknesses">Weaknesses Identified</label>
+          <textarea id="weaknesses" name="weaknesses" rows="2"><%= entry ? entry.weaknesses || '' : '' %></textarea>
+        </div>
+        <div class="form-field full">
+          <label for="improvements">How to Perform Better Tomorrow</label>
+          <textarea id="improvements" name="improvements" rows="2"><%= entry ? entry.improvements || '' : '' %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wizard Controls + Save/Submit -->
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+      <button type="button" id="wizard-prev" class="btn btn-sm">← Previous</button>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" id="wizard-next" class="btn btn-teal">Next Step →</button>
+        <button type="submit" name="submit_action" value="draft" class="btn btn-sm">Save Draft</button>
+        <button type="submit" name="submit_action" value="submit" class="btn btn-primary">Submit Log</button>
+      </div>
     </div>
   </form>
 </section>

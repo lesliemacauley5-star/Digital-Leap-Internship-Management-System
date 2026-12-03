@@ -1,24 +1,25 @@
-// Internship Applications & Placements controller.
+// Internship Applications & Placements controller (dual SQLite / PostgreSQL).
 const { validationResult } = require('express-validator');
-const { getDb } = require('../db/database');
+const { queryOne, queryAll, execute } = require('../db/database');
 const userModel = require('../models/userModel');
 const placementModel = require('../models/placementModel');
 const { checkEligibility } = require('../models/eligibility');
 const { logAudit } = require('../models/auditModel');
+const { createNotification, notifyRole } = require('../models/notificationModel');
 const { setFlash } = require('../middleware/auth');
 
-function listPlacements(req, res) {
-  const db = getDb();
+async function listPlacements(req, res) {
   const user = req.user;
-  const organizations = db.prepare("SELECT * FROM organizations WHERE status = 'Approved' ORDER BY name").all();
-  const mentors = db.prepare("SELECT id, full_name, email FROM users WHERE role = 'mentor' AND is_active = 1 ORDER BY full_name").all();
-  const supervisors = db.prepare("SELECT id, full_name, organization_id FROM users WHERE role = 'supervisor' AND is_active = 1 ORDER BY full_name").all();
-  const semesterStart = (db.prepare("SELECT value FROM settings WHERE key = 'semester_start_date'").get() || { value: '2026-09-07' }).value;
+  const organizations = await queryAll("SELECT * FROM organizations WHERE status = 'Approved' ORDER BY name");
+  const mentors = await queryAll("SELECT id, full_name, email FROM users WHERE role = 'mentor' AND is_active = 1 ORDER BY full_name");
+  const supervisors = await queryAll("SELECT id, full_name, organization_id FROM users WHERE role = 'supervisor' AND is_active = 1 ORDER BY full_name");
+  const semRow = await queryOne("SELECT value FROM settings WHERE key = 'semester_start_date'");
+  const semesterStart = (semRow && semRow.value) || '2026-09-07';
 
   if (user.role === 'student') {
-    const student = userModel.findStudentByUserId(user.id);
+    const student = await userModel.findStudentByUserId(user.id);
     const eligibility = checkEligibility(student);
-    const placement = placementModel.getPlacementByStudentId(student.id);
+    const placement = await placementModel.getPlacementByStudentId(student.id);
     return res.render('placements/index', {
       title: 'My Internship Placement',
       student,
@@ -32,7 +33,7 @@ function listPlacements(req, res) {
     });
   }
 
-  const placements = db.prepare(`
+  const placements = await queryAll(`
     SELECT pl.*, u.full_name AS student_name, s.student_no, s.credits_completed, s.gpa, s.on_probation,
            o.name AS org_name, m.full_name AS mentor_name
     FROM placements pl
@@ -41,7 +42,7 @@ function listPlacements(req, res) {
     JOIN organizations o ON o.id = pl.organization_id
     LEFT JOIN users m ON m.id = pl.mentor_id
     ORDER BY CASE pl.status WHEN 'Pending' THEN 0 WHEN 'Approved' THEN 1 WHEN 'Active' THEN 2 ELSE 3 END, pl.id DESC
-  `).all();
+  `);
 
   return res.render('placements/index', {
     title: 'Applications & Placements',
@@ -56,12 +57,10 @@ function listPlacements(req, res) {
   });
 }
 
-function createApplication(req, res) {
-  const db = getDb();
-  const student = userModel.findStudentByUserId(req.user.id);
+async function createApplication(req, res) {
+  const student = await userModel.findStudentByUserId(req.user.id);
   const eligibility = checkEligibility(student);
 
-  // Enforce eligibility at the server before accepting an application.
   if (!eligibility.eligible) {
     return res.status(403).render('errors/403', {
       title: 'Ineligible for Placement',
@@ -69,7 +68,7 @@ function createApplication(req, res) {
     });
   }
 
-  const existing = db.prepare("SELECT id FROM placements WHERE student_id = ? AND status IN ('Pending','Approved','Active')").get(student.id);
+  const existing = await queryOne("SELECT id FROM placements WHERE student_id = ? AND status IN ('Pending','Approved','Active')", [student.id]);
   if (existing) {
     setFlash(req, 'warning', 'You already have an open or active placement.');
     return res.redirect('/placements');
@@ -87,11 +86,11 @@ function createApplication(req, res) {
     return res.redirect('/placements');
   }
 
-  const info = db.prepare(`
+  const info = await execute(`
     INSERT INTO placements (student_id, organization_id, track, placement_choice, position_title, department,
       supervisor_name, supervisor_position, start_date, end_date, motivation, status)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
-  `).run(
+  `, [
     student.id,
     Number(organization_id),
     track,
@@ -102,10 +101,10 @@ function createApplication(req, res) {
     (supervisor_position || '').trim() || null,
     start_date,
     end_date,
-    (motivation || '').trim()
-  );
+    (motivation || '').trim(),
+  ]);
 
-  logAudit({
+  await logAudit({
     user: req.user,
     action: 'PLACEMENT_APPLIED',
     entity: 'placements',
@@ -114,12 +113,18 @@ function createApplication(req, res) {
     ip: req.ip,
   });
 
+  await notifyRole('coordinator', {
+    title: 'New Placement Application',
+    message: `${req.user.full_name} applied for ${position_title} (${track} track).`,
+    link: '/placements',
+    excludeUserId: req.user.id,
+  });
+
   setFlash(req, 'success', 'Internship application submitted and awaiting LEAP Coordinator approval.');
   res.redirect('/placements');
 }
 
-function decidePlacement(req, res) {
-  const db = getDb();
+async function decidePlacement(req, res) {
   const id = Number(req.params.id);
   const { status, mentor_id, supervisor_id, coordinator_comment } = req.body;
   const allowed = ['Approved', 'Active', 'Completed', 'Rejected'];
@@ -128,12 +133,12 @@ function decidePlacement(req, res) {
     return res.redirect('/placements');
   }
 
-  const existing = db.prepare('SELECT id FROM placements WHERE id = ?').get(id);
+  const existing = await queryOne('SELECT id FROM placements WHERE id = ?', [id]);
   if (!existing) {
     return res.status(404).render('errors/404', { title: 'Not Found', message: 'Placement not found.' });
   }
 
-  db.prepare(`
+  await execute(`
     UPDATE placements
     SET status = ?,
         mentor_id = COALESCE(?, mentor_id),
@@ -142,16 +147,16 @@ function decidePlacement(req, res) {
         approved_by = ?,
         approved_at = datetime('now')
     WHERE id = ?
-  `).run(
+  `, [
     status,
     mentor_id ? Number(mentor_id) : null,
     supervisor_id ? Number(supervisor_id) : null,
     (coordinator_comment || '').trim() || null,
     req.user.id,
-    id
-  );
+    id,
+  ]);
 
-  logAudit({
+  await logAudit({
     user: req.user,
     action: `PLACEMENT_${status.toUpperCase()}`,
     entity: 'placements',
@@ -159,6 +164,24 @@ function decidePlacement(req, res) {
     details: `Coordinator set status to ${status}. ${coordinator_comment || ''}`.trim(),
     ip: req.ip,
   });
+
+  const updatedPlacement = await placementModel.getPlacementById(id);
+  if (updatedPlacement && updatedPlacement.student_user_id) {
+    await createNotification({
+      userId: updatedPlacement.student_user_id,
+      title: `Placement Status: ${status}`,
+      message: `Your placement at ${updatedPlacement.org_name} was updated to ${status}.${coordinator_comment ? ' Note: ' + coordinator_comment.trim() : ''}`,
+      link: '/placements',
+    });
+  }
+  if (mentor_id) {
+    await createNotification({
+      userId: Number(mentor_id),
+      title: 'New Intern Assigned',
+      message: `You have been assigned as Academic Mentor for ${updatedPlacement ? updatedPlacement.student_name : 'an intern'}.`,
+      link: '/dashboard',
+    });
+  }
 
   setFlash(req, 'success', `Placement #${id} updated to ${status}.`);
   res.redirect('/placements');

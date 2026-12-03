@@ -1,8 +1,8 @@
 <%- include('../partials/head') %>
 <div class="auth-page">
   <div class="topbar">
-    <a href="/login" class="mono" style="text-decoration:none;">← Back to Sign In</a>
-    <button type="button" class="btn btn-sm" data-theme-toggle>Dark mode</button>
+    <a href="/login" class="icon-btn" style="text-decoration:none;">← Sign in</a>
+    <button type="button" class="icon-btn" data-theme-toggle>Dark mode</button>
   </div>
 
   <main class="auth-main">
@@ -14,13 +14,13 @@
         <div class="auth-logo-leap">
           <img src="/img/leap-logo-clean.png" alt="LEAP Logo">
         </div>
-        <h1 id="reg-heading" style="font-size:1.45rem;">Student Registration & Eligibility Check</h1>
-        <p class="small muted" style="margin:0;">Eligibility requires at least <strong>78 completed credits</strong>, a minimum <strong>GPA of 2.00</strong>, and <strong>no academic probation</strong>.</p>
+        <h1 id="reg-heading">Create your student account</h1>
+        <p class="small muted" style="margin:0;">We'll automatically check your eligibility (≥ 78 credits, GPA ≥ 2.00, good standing).</p>
       </div>
 
       <% if (errors && errors.length > 0) { %>
         <div class="alert alert-error" role="alert">
-          <strong>Please fix the following:</strong>
+          <strong>Please check these details:</strong>
           <ul style="margin:0.4rem 0 0 1.1rem;padding:0;">
             <% errors.forEach(function(err) { %><li><%= err %></li><% }); %>
           </ul>
@@ -36,11 +36,11 @@
           </div>
           <div class="form-field">
             <label for="student_no">Student ID</label>
-            <input id="student_no" name="student_no" type="text" required value="<%= form.student_no || '' %>" placeholder="e.g. LUCT/SL/2023/045">
+            <input id="student_no" name="student_no" type="text" required value="<%= form.student_no || '' %>" placeholder="e.g. 905001234" pattern="90500[0-9]{4}" maxlength="9" inputmode="numeric" title="Student ID must be 9 digits starting with 90500 (e.g. 905001234)">
           </div>
           <div class="form-field">
             <label for="email">Student Email</label>
-            <input id="email" name="email" type="email" required value="<%= form.email || '' %>" placeholder="name@student.luct.sl">
+            <input id="email" name="email" type="email" required value="<%= form.email || '' %>" placeholder="name@gmail.com" pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Student email must end with @gmail.com (e.g. name@gmail.com)">
           </div>
           <div class="form-field">
             <label for="phone">Phone (Sierra Leone)</label>
@@ -74,9 +74,9 @@
               <option value="Government grant">Government grant</option>
             </select>
           </div>
-          <div class="form-field" style="justify-content:flex-end;">
-            <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;text-transform:none;font-family:var(--font-sans);font-size:0.9rem;">
-              <input type="checkbox" name="on_probation" value="1" <%= form.on_probation ? 'checked' : '' %>>
+          <div class="form-field" style="justify-content:center;">
+            <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;font-size:0.94rem;">
+              <input type="checkbox" name="on_probation" value="1" style="width:18px;height:18px;accent-color:var(--red);" <%= form.on_probation ? 'checked' : '' %>>
               Currently on academic probation
             </label>
           </div>
@@ -93,14 +93,14 @@
             <input id="confirm_password" name="confirm_password" type="password" required autocomplete="new-password">
           </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Create Account & Run Eligibility Check</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Create Account & Check Eligibility</button>
       </form>
     </section>
   </main>
 
   <footer class="site-footer">
-    <span><strong><%= appName %></strong> · COMP 217 System Analysis and Design</span>
-    <span>Designed and developed by Leslie M. Macauley</span>
+    <span><strong><%= appName %></strong> · Limkokwing University of Creative Technology, Sierra Leone</span>
+    <span>Designed by BSEM 2102-Group B Semester 5</span>
   </footer>
 </div>
 </body>

@@ -5,9 +5,10 @@ const express = require('express');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const SqliteStore = require('better-sqlite3-session-store')(session);
+const PgSession = require('connect-pg-simple')(session);
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
-const { getDb } = require('./db/database');
+const { isPostgres, getPgPool, getDb } = require('./db/database');
 const { helmetMiddleware, doubleCsrfProtection, invalidCsrfTokenError, attachCsrfToken } = require('./middleware/security');
 const { attachUser } = require('./middleware/auth');
 
@@ -20,10 +21,24 @@ const formRoutes = require('./routes/formRoutes');
 const evaluationRoutes = require('./routes/evaluationRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const managementRoutes = require('./routes/managementRoutes');
+const profileRoutes = require('./routes/profileRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const messageRoutes = require('./routes/messageRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 function createApp() {
   const app = express();
-  const db = getDb();
+  const usePg = isPostgres();
+  const sessionStore = usePg
+    ? new PgSession({
+        pool: getPgPool(),
+        tableName: 'session',
+        createTableIfMissing: true,
+      })
+    : new SqliteStore({
+        client: getDb(),
+        expired: { clear: process.env.NODE_ENV !== 'test', intervalMs: 15 * 60 * 1000 },
+      });
 
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
@@ -36,6 +51,7 @@ function createApp() {
   app.use(express.static(path.join(__dirname, 'public')));
   app.use('/assets', express.static(path.join(__dirname, 'assets')));
   app.use('/vendor/fonts/fraunces', express.static(path.join(__dirname, 'node_modules/@fontsource/fraunces')));
+  app.use('/vendor/fonts/plus-jakarta-sans', express.static(path.join(__dirname, 'node_modules/@fontsource/plus-jakarta-sans')));
   app.use('/vendor/fonts/ibm-plex-sans', express.static(path.join(__dirname, 'node_modules/@fontsource/ibm-plex-sans')));
   app.use('/vendor/fonts/ibm-plex-mono', express.static(path.join(__dirname, 'node_modules/@fontsource/ibm-plex-mono')));
   app.use('/vendor/chartjs', express.static(path.join(__dirname, 'node_modules/chart.js/dist')));
@@ -53,10 +69,7 @@ function createApp() {
       secret: sessionSecret,
       resave: false,
       saveUninitialized: true, // ensures req.sessionID is stable for CSRF binding before login
-      store: new SqliteStore({
-        client: db,
-        expired: { clear: process.env.NODE_ENV !== 'test', intervalMs: 15 * 60 * 1000 },
-      }),
+      store: sessionStore,
       cookie: {
         httpOnly: true,
         sameSite: 'lax',
@@ -92,6 +105,10 @@ function createApp() {
   app.use('/', evaluationRoutes);
   app.use('/', reportRoutes);
   app.use('/', managementRoutes);
+  app.use('/', profileRoutes);
+  app.use('/', notificationRoutes);
+  app.use('/', messageRoutes);
+  app.use('/', adminRoutes);
 
   // 8. 404 handler
   app.use((req, res) => {

@@ -1,11 +1,10 @@
-// Academic Supervision controller: Week 3 mentor contact & Weeks 7-11 site visits.
-const { getDb } = require('../db/database');
+// Academic Supervision controller (dual SQLite / PostgreSQL).
+const { queryAll, execute } = require('../db/database');
 const placementModel = require('../models/placementModel');
 const { logAudit } = require('../models/auditModel');
 const { setFlash, canAccessPlacement } = require('../middleware/auth');
 
-function listSupervision(req, res) {
-  const db = getDb();
+async function listSupervision(req, res) {
   const user = req.user;
 
   const basePlacementSql = `
@@ -16,8 +15,8 @@ function listSupervision(req, res) {
     JOIN organizations o ON o.id = pl.organization_id
   `;
   const placements = user.role === 'mentor'
-    ? db.prepare(basePlacementSql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC').all(user.id)
-    : db.prepare(basePlacementSql + ' ORDER BY pl.id DESC').all();
+    ? await queryAll(basePlacementSql + ' WHERE pl.mentor_id = ? ORDER BY pl.id DESC', [user.id])
+    : await queryAll(basePlacementSql + ' ORDER BY pl.id DESC');
 
   const recSql = `
     SELECT sr.*, u.full_name AS student_name, s.student_no, o.name AS org_name, m.full_name AS mentor_name
@@ -29,8 +28,8 @@ function listSupervision(req, res) {
     JOIN users m ON m.id = sr.mentor_id
   `;
   const records = user.role === 'mentor'
-    ? db.prepare(recSql + ' WHERE sr.mentor_id = ? ORDER BY sr.record_date DESC, sr.id DESC').all(user.id)
-    : db.prepare(recSql + ' ORDER BY sr.record_date DESC, sr.id DESC').all();
+    ? await queryAll(recSql + ' WHERE sr.mentor_id = ? ORDER BY sr.record_date DESC, sr.id DESC', [user.id])
+    : await queryAll(recSql + ' ORDER BY sr.record_date DESC, sr.id DESC');
 
   res.render('supervision/index', {
     title: 'Mentor Supervision & Site Visits',
@@ -39,10 +38,9 @@ function listSupervision(req, res) {
   });
 }
 
-function createSupervisionRecord(req, res) {
-  const db = getDb();
+async function createSupervisionRecord(req, res) {
   const { placement_id, record_type, week_no, record_date, method, notes, score } = req.body;
-  const placement = placementModel.getPlacementById(Number(placement_id));
+  const placement = await placementModel.getPlacementById(Number(placement_id));
 
   if (!placement || !canAccessPlacement(req.user, placement)) {
     return res.status(403).render('errors/403', { title: 'Access Denied', message: 'Not authorised to log supervision for this placement.' });
@@ -62,12 +60,12 @@ function createSupervisionRecord(req, res) {
   }
 
   const parsedScore = score !== '' && score !== undefined ? Number(score) : null;
-  const info = db.prepare(`
+  const info = await execute(`
     INSERT INTO supervision_records (placement_id, mentor_id, record_type, week_no, record_date, method, notes, score)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(placement.id, req.user.id, record_type, wk, record_date, method || 'In person', notes.trim(), parsedScore);
+  `, [placement.id, req.user.id, record_type, wk, record_date, method || 'In person', notes.trim(), parsedScore]);
 
-  logAudit({
+  await logAudit({
     user: req.user,
     action: record_type === 'Site_Visit' ? 'SITE_VISIT_RECORDED' : 'WEEK3_CONTACT_RECORDED',
     entity: 'supervision_records',

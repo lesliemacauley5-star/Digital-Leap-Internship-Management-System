@@ -29,10 +29,10 @@ beforeEach(() => {
 describe('Integration — Authentication & RBAC across all 5 roles', () => {
   it('IT-01: signs in all 5 roles and loads their respective dashboards', async () => {
     const accounts = [
-      ['leslie.macauley@student.luct.sl', 'Student Workspace'],
+      ['leslie.macauley@gmail.com', 'Student Workspace'],
       ['coordinator@limkokwing.edu.sl', 'Internship Coordination Overview'],
       ['mentor1@limkokwing.edu.sl', 'Assigned Interns'],
-      ['supervisor@dsti.gov.example', 'Supervised Interns'],
+      ['supervisordsti@gmail.com', 'Supervised Interns'],
       ['admin@limkokwing.edu.sl', 'LEAP Executive Overview'],
     ];
     for (const [email, heading] of accounts) {
@@ -45,7 +45,7 @@ describe('Integration — Authentication & RBAC across all 5 roles', () => {
   });
 
   it('IT-02: enforces RBAC (non-Admin blocked from /audit; Student blocked from coordinator/mentor/supervisor routes)', async () => {
-    const { agent: stu } = await loginAs('leslie.macauley@student.luct.sl');
+    const { agent: stu } = await loginAs('leslie.macauley@gmail.com');
     expect((await stu.get('/audit')).status).toBe(403);
     expect((await stu.get('/management')).status).toBe(403);
     expect((await stu.get('/supervision')).status).toBe(403);
@@ -61,7 +61,7 @@ describe('Integration — Authentication & RBAC across all 5 roles', () => {
   });
 
   it('IT-03: enforces ownership check (student cannot view another student\'s log book PDF)', async () => {
-    const { agent: stu } = await loginAs('leslie.macauley@student.luct.sl');
+    const { agent: stu } = await loginAs('leslie.macauley@gmail.com');
     expect((await stu.get('/logs/pdf/1')).status).toBe(200);
     expect((await stu.get('/logs/pdf/2')).status).toBe(403);
   });
@@ -69,7 +69,7 @@ describe('Integration — Authentication & RBAC across all 5 roles', () => {
 
 describe('Integration — Full Daily Log Book Lifecycle', () => {
   it('IT-04: draft -> submit -> supervisor sign-off -> locked against edits -> typed PDF export', async () => {
-    const { agent: stu } = await loginAs('leslie.macauley@student.luct.sl');
+    const { agent: stu } = await loginAs('leslie.macauley@gmail.com');
     const newPage = await stu.get('/logs/new');
     const csrfStu = (newPage.text.match(/name="_csrf" value="([^"]+)"/) || [])[1];
 
@@ -100,7 +100,7 @@ describe('Integration — Full Daily Log Book Lifecycle', () => {
     expect(editRes.status).toBe(302);
 
     // 3. Host supervisor signs off
-    const { agent: sup } = await loginAs('supervisor@dsti.gov.example');
+    const { agent: sup } = await loginAs('supervisordsti@gmail.com');
     const supHtml = (await sup.get('/logs?placement_id=1')).text;
     const csrfSup = (supHtml.match(/name="_csrf" value="([^"]+)"/) || [])[1];
     const signRes = await sup.post(`/logs/${logId}/review`).type('form').send({
@@ -129,7 +129,7 @@ describe('Integration — Full Daily Log Book Lifecycle', () => {
 
 describe('Integration — Placement, Evaluations, Form E & Report Upload', () => {
   it('IT-05: blocks ineligible student from applying for placement', async () => {
-    const { agent: inelig } = await loginAs('hassan.tarawally@student.luct.sl');
+    const { agent: inelig } = await loginAs('hassan.tarawally@gmail.com');
     const page = await inelig.get('/placements');
     const csrf = (page.text.match(/name="_csrf" value="([^"]+)"/) || [])[1];
     const apply = await inelig.post('/placements/apply').type('form').send({
@@ -150,7 +150,7 @@ describe('Integration — Placement, Evaluations, Form E & Report Upload', () =>
   });
 
   it('IT-07: supervisor submits Form D2, mentor grades Form E, and Form E PDF exports cleanly', async () => {
-    const { agent: sup } = await loginAs('supervisor@dsti.gov.example');
+    const { agent: sup } = await loginAs('supervisordsti@gmail.com');
     const evPage = await sup.get('/evaluations');
     const csrfSup = (evPage.text.match(/name="_csrf" value="([^"]+)"/) || [])[1];
     const d2 = await sup.post('/evaluations').type('form').send({
@@ -178,7 +178,7 @@ describe('Integration — Placement, Evaluations, Form E & Report Upload', () =>
   });
 
   it('IT-08: accepts valid PDF report upload and rejects disallowed .exe file', async () => {
-    const { agent: stu } = await loginAs('leslie.macauley@student.luct.sl');
+    const { agent: stu } = await loginAs('leslie.macauley@gmail.com');
     const rPage = await stu.get('/reports');
     const csrf = (rPage.text.match(/action="\/reports\/upload\?_csrf=([^"]+)"/) || [])[1];
 

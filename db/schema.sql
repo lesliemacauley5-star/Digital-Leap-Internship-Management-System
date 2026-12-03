@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS users (
   full_name           TEXT    NOT NULL,
   role                TEXT    NOT NULL CHECK (role IN ('student', 'coordinator', 'mentor', 'supervisor', 'admin')),
   phone               TEXT,
+  avatar_path         TEXT,
+  headline            TEXT,
+  bio                 TEXT,
+  skills              TEXT,
+  interests           TEXT,
+  location            TEXT,
+  website_url         TEXT,
   faculty_id          INTEGER REFERENCES faculties(id) ON DELETE SET NULL,
   organization_id     INTEGER REFERENCES organizations(id) ON DELETE SET NULL,
   is_active           INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
@@ -284,3 +291,25 @@ CREATE TABLE IF NOT EXISTS settings (
   description  TEXT NOT NULL,
   updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 16. In-App Notifications (all five RBAC roles)
+CREATE TABLE IF NOT EXISTS notifications (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title       TEXT    NOT NULL,
+  message     TEXT    NOT NULL,
+  link        TEXT    NOT NULL DEFAULT '/dashboard',
+  is_read     INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1)),
+  created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read);
+
+-- 17. Placement Check-In & Messaging Thread (Student <-> Mentor <-> Supervisor)
+CREATE TABLE IF NOT EXISTS placement_messages (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  placement_id  INTEGER NOT NULL REFERENCES placements(id) ON DELETE CASCADE,
+  sender_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body          TEXT    NOT NULL,
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_placement_messages_placement ON placement_messages(placement_id, created_at);
