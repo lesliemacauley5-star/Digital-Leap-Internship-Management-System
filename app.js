@@ -32,6 +32,7 @@ function createApp() {
   const sessionStore = usePg
     ? new PgSession({
         pool: getPgPool(),
+        schemaName: 'digital_leap',
         tableName: 'session',
         createTableIfMissing: true,
       })

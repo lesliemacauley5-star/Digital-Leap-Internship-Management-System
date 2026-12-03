@@ -1,7 +1,12 @@
 -- ============================================================================
 -- Digital-Leap-Internship-Management-System
 -- PostgreSQL Database Schema (Render Production) — Third Normal Form (3NF)
+-- Isolated in its own PostgreSQL schema ("digital_leap") so it never collides
+-- with other apps sharing the same Render PostgreSQL instance.
 -- ============================================================================
+
+CREATE SCHEMA IF NOT EXISTS digital_leap;
+SET search_path TO digital_leap;
 
 -- 1. Faculties
 CREATE TABLE IF NOT EXISTS faculties (
@@ -339,9 +344,11 @@ CREATE TABLE IF NOT EXISTS "session" (
 DO $$
 BEGIN
   IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint WHERE conname = 'session_pkey'
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'session_pkey'
+      AND connamespace = 'digital_leap'::regnamespace
   ) THEN
-    ALTER TABLE "session" ADD CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE;
+    ALTER TABLE digital_leap."session" ADD CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE;
   END IF;
 END$$;
 
