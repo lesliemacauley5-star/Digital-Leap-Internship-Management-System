@@ -27,6 +27,7 @@ function getPgPool() {
     pgPool = new Pool({
       connectionString: process.env.DATABASE_URL,
       ssl: useSsl ? { rejectUnauthorized: false } : false,
+      options: '-c search_path=digital_leap,public',
     });
   }
   return pgPool;
@@ -122,8 +123,10 @@ function toPgSql(sql, { returningId = false } = {}) {
 
 async function initDatabase() {
   if (isPostgres()) {
+    const pool = getPgPool();
+    await pool.query('CREATE SCHEMA IF NOT EXISTS digital_leap');
     const schemaPg = fs.readFileSync(path.join(__dirname, 'schema.pg.sql'), 'utf8');
-    await getPgPool().query(schemaPg);
+    await pool.query(schemaPg);
     return;
   }
   getDb();
